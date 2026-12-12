@@ -4,7 +4,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "data" / "main.db"
-SCHEMA_VERSION = 2  # 2: check-in answers and forecasts on a 1-100 scale (they were 0-10 and 1-5)
+# 2: check-in answers and forecasts on a 1-100 scale (they were 0-10 and 1-5)
+# 3: profiles remember the day they were created (the history starts there)
+SCHEMA_VERSION = 3
 
 @contextmanager
 def get_db():
@@ -37,13 +39,17 @@ def init_db():
                 dni            TEXT UNIQUE NOT NULL,  -- uppercase, no spaces: 12345678Z
                 telefon        TEXT NOT NULL,         -- 9 digits: 612345678
                 data_naixement TEXT NOT NULL,         -- YYYY-MM-DD
-                sexe           TEXT NOT NULL CHECK (sexe IN ('dona', 'home', 'altre', 'no_ho_dic'))
+                sexe           TEXT NOT NULL CHECK (sexe IN ('dona', 'home', 'altre', 'no_ho_dic')),
+                created_on     TEXT                   -- YYYY-MM-DD, when it was first filled in
             )
         """)
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
         # Databases made before the check-in used sliders have answers on 0-10 and 1-5
-        if conn.execute("PRAGMA user_version").fetchone()[0] < SCHEMA_VERSION and table_exists(conn, "checkins"):
+        if version < 2 and table_exists(conn, "checkins"):
             convert_to_100_scale(conn)
         create_daily_tables(conn)
+        if version < 3:
+            add_profile_start_date(conn)
         # Hidden cost calculator: expenses paid while waiting for public support...
         conn.execute("""
             CREATE TABLE IF NOT EXISTS expenses (
@@ -92,6 +98,19 @@ def create_daily_tables(conn):
             details TEXT,
             PRIMARY KEY (user_id, date)
         )
+    """)
+
+
+def add_profile_start_date(conn):
+    """Profiles made before we saved their date get the day of their first check-in (or today)."""
+    if "created_on" not in {row["name"] for row in conn.execute("PRAGMA table_info(profiles)")}:
+        conn.execute("ALTER TABLE profiles ADD COLUMN created_on TEXT")
+    conn.execute("""
+        UPDATE profiles SET created_on = COALESCE(
+            (SELECT MIN(date) FROM checkins WHERE checkins.user_id = profiles.user_id),
+            date('now', 'localtime')
+        )
+        WHERE created_on IS NULL
     """)
 
 

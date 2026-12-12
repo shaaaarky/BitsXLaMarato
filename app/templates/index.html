@@ -88,7 +88,7 @@
       <h2 id="history-title">{{ t("history_title") }}</h2>
       <div class="panel">
         {% if chart %}
-          <p class="panel-intro">{{ t("history_intro", days=history_days) }}</p>
+          <p class="panel-intro">{{ t("history_intro", date=history_start | date_dmy) }}</p>
           <dl class="stats">
             {% if summary.average is not none %}
               <div class="stat">

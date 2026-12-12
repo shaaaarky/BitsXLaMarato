@@ -240,6 +240,22 @@ legend {
   transform: rotate(180deg);
 }
 
+/* "Aa": turns the accessibility mode on and off */
+.a11y-toggle {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.a11y-toggle.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
 .profile-button {
   justify-content: center;
   width: 2.75rem;
@@ -1096,4 +1112,49 @@ legend {
 
 .icon-button:hover {
   color: var(--error-text);
+}
+
+/* Phones: the language button shows only the flag (the name is still read out),
+   and the banner buttons are a bit narrower so everything fits on one line */
+@media (max-width: 35.99rem) {
+  .lang-code {
+    display: none;
+  }
+
+  .lang-button {
+    padding-inline: 0.5rem;
+  }
+
+  .a11y-toggle {
+    min-width: 2.5rem;
+    padding-inline: 0.375rem;
+  }
+}
+
+/* ---- Accessibility mode: no small print, thicker chart lines ---- */
+.large-text :is(.hint, .field-error, .alert, .stepper-count, .slider-ends, .cell-detail,
+  .chart-legend, .chart-tooltip, .dropdown-user, .stat dt, .panel-date, .site-footer,
+  .data-table, .data-table thead th, .chart-table, .switch, .slider-number) {
+  font-size: 1rem;
+}
+
+.large-text :is(.chart-yaxis, .chart-xaxis) {
+  font-size: 0.85rem;
+}
+
+.large-text .chart-body {
+  grid-template-columns: 2rem 1fr;
+}
+
+.large-text .chart-xaxis {
+  margin-left: 2.75rem; /* y-axis column + gap */
+}
+
+.large-text .chart-line {
+  stroke-width: 3;
+}
+
+.large-text .chart-dot {
+  width: 14px;
+  height: 14px;
 }

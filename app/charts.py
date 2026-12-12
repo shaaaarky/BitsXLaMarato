@@ -2,6 +2,8 @@
 # The lines are an SVG that stretches to the card's width; the axis labels are HTML,
 # so the text keeps its size on phones. templates/_history_chart.html draws it.
 
+import math
+
 from .translations import format_number
 
 WIDTH, HEIGHT = 1000, 300  # SVG coordinates (the SVG stretches to fit the card)
@@ -52,10 +54,12 @@ def history_chart(history):
                 "top": _y(history[i][key]) / HEIGHT * 100,
             })
 
-    # Date labels every 7 days, counting back from today so today is always labelled
-    # (every other one is "minor" and hidden on phones, where they wouldn't fit)
+    # Date labels counting back from today, so today is always labelled: every day for the first
+    # week, then every 7 days, and wider steps for long histories so there are never more than ~5.
+    # (Every other one is "minor" and hidden on phones, where they wouldn't fit.)
+    step = 1 if count <= 7 else 7 * math.ceil(count / 35)
     x_labels = []
-    for n, i in enumerate(range(count - 1, -1, -7)):
+    for n, i in enumerate(range(count - 1, -1, -step)):
         left = _x(i, count) / WIDTH * 100
         x_labels.append({
             "text": history[i]["date"].strftime("%d/%m"),

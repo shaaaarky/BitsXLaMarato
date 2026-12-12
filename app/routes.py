@@ -12,7 +12,7 @@ from .handle_costs import (
 from .handle_login import check_login, create_user, get_user
 from .handle_profile import SEXES, get_profile, save_profile, validate_profile
 from .handle_status import (
-    HISTORY_DAYS, QUESTIONS, get_checkin, get_history, get_prediction, save_checkin, summarize,
+    QUESTIONS, get_checkin, get_history, get_prediction, save_checkin, summarize,
     validate_checkin,
 )
 from .risk import nivell_de_risc
@@ -25,9 +25,10 @@ bp = Blueprint("main", __name__)
 
 @bp.before_app_request
 def load_request_state():
-    # Language chosen in the banner (saved in a cookie so it survives logging out)
+    # Language and accessibility mode chosen in the banner (cookies, so they survive logging out)
     lang = request.cookies.get("lang")
     g.lang = lang if lang in LANGUAGES else DEFAULT_LANGUAGE
+    g.large_text = request.cookies.get("large_text") == "1"
 
     # The logged-in user, if any. If their account no longer exists
     # (e.g. someone reset the database), log them out.
@@ -76,15 +77,33 @@ def login_required(view):
     return wrapped
 
 
-@bp.route("/idioma/<lang>")
-def set_language(lang):
-    # Go back to the page the user was on (only paths inside this site)
+ONE_YEAR = 60 * 60 * 24 * 365
+
+
+def back_to_page():
+    """Redirect to ?next= (the page the user was on), but only to paths inside this site."""
     next_page = request.args.get("next", "/")
     if not next_page.startswith("/") or next_page.startswith(("//", "/\\")):
         next_page = "/"
-    response = redirect(next_page)
+    return redirect(next_page)
+
+
+@bp.route("/idioma/<lang>")
+def set_language(lang):
+    response = back_to_page()
     if lang in LANGUAGES:
-        response.set_cookie("lang", lang, max_age=60 * 60 * 24 * 365, samesite="Lax")
+        response.set_cookie("lang", lang, max_age=ONE_YEAR, samesite="Lax")
+    return response
+
+
+@bp.route("/text-gran/<state>")
+def set_large_text(state):
+    # Accessibility mode: very big text, stronger contrast and everything in one column
+    response = back_to_page()
+    if state == "on":
+        response.set_cookie("large_text", "1", max_age=ONE_YEAR, samesite="Lax")
+    else:
+        response.delete_cookie("large_text")
     return response
 
 
@@ -106,7 +125,9 @@ def index():
         forecast_status = update_tomorrow(user_id)
         prediction = get_prediction(user_id, tomorrow)
 
-    history = get_history(user_id)
+    # The history starts the day the profile was made
+    history_start = date.fromisoformat(profile["created_on"]) if profile["created_on"] else date.today()
+    history = get_history(user_id, history_start)
     return render_template(
         "index.html",
         profile=profile,
@@ -116,7 +137,7 @@ def index():
         status=STATUS[nivell_de_risc(prediction["risk"])] if prediction else None,
         forecast_status=forecast_status,
         checkins_count=checkins_count(user_id),
-        history_days=HISTORY_DAYS,
+        history_start=history_start,
         summary=summarize(history),
         chart=history_chart(history),
         cost=hidden_cost(get_expenses(user_id), get_aid(user_id)),

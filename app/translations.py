@@ -11,6 +11,8 @@ STRINGS = {
     # Banner and footer
     "language": {"ca": "Idioma", "es": "Idioma", "en": "Language"},
     "profile_menu": {"ca": "Perfil", "es": "Perfil", "en": "Profile"},
+    "large_text_on": {"ca": "Activa el text gran", "es": "Activar el texto grande", "en": "Turn on large text"},
+    "large_text_off": {"ca": "Desactiva el text gran", "es": "Desactivar el texto grande", "en": "Turn off large text"},
     "nav_profile": {"ca": "El meu perfil", "es": "Mi perfil", "en": "My profile"},
     "nav_edit_profile": {"ca": "Edita el perfil", "es": "Editar perfil", "en": "Edit profile"},
     "logout": {"ca": "Tanca la sessió", "es": "Cerrar sesión", "en": "Log out"},
@@ -236,9 +238,9 @@ STRINGS = {
     # Home: history
     "history_title": {"ca": "El teu històric", "es": "Tu historial", "en": "Your history"},
     "history_intro": {
-        "ca": "Com t'has trobat els últims {days} dies, comparat amb com crèiem que et trobaries.",
-        "es": "Cómo te has encontrado los últimos {days} días, comparado con cómo creíamos que te encontrarías.",
-        "en": "How you've felt over the last {days} days, compared with how we thought you'd feel.",
+        "ca": "Com t'has trobat des que vas crear el perfil ({date}), comparat amb com crèiem que et trobaries.",
+        "es": "Cómo te has encontrado desde que creaste el perfil ({date}), comparado con cómo creíamos que te encontrarías.",
+        "en": "How you've felt since you created your profile ({date}), compared with how we thought you'd feel.",
     },
     "series_felt": {"ca": "Com et vas trobar", "es": "Cómo te encontraste", "en": "How you felt"},
     "series_predicted": {"ca": "Previsió", "es": "Previsión", "en": "Forecast"},

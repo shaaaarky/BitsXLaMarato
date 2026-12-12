@@ -11,10 +11,10 @@ import click
 
 from .db import get_db
 from .forecast import predict_day
-from .handle_status import HISTORY_DAYS, save_checkin
+from .handle_status import save_checkin
 from .weather import get_daily_weather
 
-DAYS = HISTORY_DAYS + 7  # a week more, so the first days of the chart also get a forecast
+DAYS = 37  # about five weeks of made-up history
 
 
 def _clamp(value, lowest, highest):
@@ -48,6 +48,12 @@ def demo_data_command(email):
             "activity": _clamp(rng.uniform(25, 85), 1, 100),
             "impact": _clamp(112 - mood + rng.uniform(-15, 15), 1, 100),
         })
+    # The history starts when the profile was made, so pretend it was made when the data starts
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE profiles SET created_on = ? WHERE user_id = ?",
+            ((today - timedelta(days=DAYS - 1)).isoformat(), user_id),
+        )
     click.echo(f"Made-up check-ins added for {email}.")
 
     weather = get_daily_weather(past_days=DAYS + 1)
@@ -56,6 +62,6 @@ def demo_data_command(email):
         return
     made = sum(
         predict_day(user_id, today - timedelta(days=days_ago), weather) == "ok"
-        for days_ago in range(HISTORY_DAYS - 1, -2, -1)  # 29 days ago ... tomorrow
+        for days_ago in range(DAYS - 1, -2, -1)  # the first day ... tomorrow
     )
     click.echo(f"Forecasts made with the real model and the real weather: {made} days.")

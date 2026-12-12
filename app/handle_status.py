@@ -10,7 +10,6 @@ from statistics import mean
 from .db import get_db
 from .translations import t
 
-HISTORY_DAYS = 30
 FACTORS = ("fatigue", "sleep", "stress", "activity", "impact")  # what the forecasting model uses
 QUESTIONS = ("score",) + FACTORS  # in the order the check-in asks them
 
@@ -98,11 +97,12 @@ def get_prediction(user_id, day):
     }
 
 
-def get_history(user_id, days=HISTORY_DAYS):
-    """One entry per day for the last `days` days, oldest first, ending today:
+def get_history(user_id, start):
+    """One entry per day from `start` (the day the profile was made) until today, oldest first:
     {"date": date, "felt": int or None, "predicted": float or None}."""
     today = date.today()
-    start = today - timedelta(days=days - 1)
+    start = min(start, today)
+    days = (today - start).days + 1
     period = (user_id, start.isoformat(), today.isoformat())
     with get_db() as conn:
         felt = dict(conn.execute(

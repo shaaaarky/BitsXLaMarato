@@ -170,11 +170,16 @@ main.container {
   }
 
   .banner-inner {
+    flex-wrap: wrap; /* very narrow screens: the buttons drop below the name */
     gap: 0.5rem;
   }
 
+  .banner-actions {
+    gap: 0.25rem;
+  }
+
   .banner .brand {
-    font-size: 1.0625rem;
+    font-size: 1rem;
   }
 }
 
@@ -231,4 +236,26 @@ main.container {
   .auth {
     padding-top: 6rem;
   }
+}
+
+/* ---- Accessibility mode: everything in one column, so the big text has room ---- */
+.large-text .dashboard-grid,
+.large-text .costs-grid,
+.large-text .hero-inner,
+.large-text .form-row,
+.large-text .choice-grid {
+  grid-template-columns: 1fr;
+}
+
+.large-text .hero-art {
+  display: none;
+}
+
+.large-text .banner-inner {
+  flex-wrap: wrap;
+  padding-block: 0.5rem;
+}
+
+.large-text .auth .card {
+  max-width: 42rem;
 }
