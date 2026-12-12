@@ -46,13 +46,36 @@ main.container {
   margin-top: 2rem;
 }
 
-.dashboard-section {
-  min-width: 0; /* lets the chart shrink inside the grid */
+.dashboard-section,
+.dashboard-column {
+  min-width: 0; /* lets the chart and tables shrink inside the grid */
+}
+
+.dashboard-column {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+.dashboard-column > * {
+  min-width: 0; /* a wide table scrolls inside its card instead of widening the page */
+}
+
+/* Cost calculator: result and dates on the left, expenses on the right */
+.costs-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
 }
 
 @media (min-width: 64rem) {
   .dashboard-grid {
     grid-template-columns: minmax(18rem, 1fr) 2fr;
+    align-items: start;
+  }
+
+  .costs-grid {
+    grid-template-columns: minmax(20rem, 1fr) 1.4fr;
     align-items: start;
   }
 }
@@ -147,11 +170,16 @@ main.container {
   }
 
   .banner-inner {
+    flex-wrap: wrap; /* very narrow screens: the buttons drop below the name */
     gap: 0.5rem;
   }
 
+  .banner-actions {
+    gap: 0.25rem;
+  }
+
   .banner .brand {
-    font-size: 1.0625rem;
+    font-size: 1rem;
   }
 }
 
@@ -208,4 +236,26 @@ main.container {
   .auth {
     padding-top: 6rem;
   }
+}
+
+/* ---- Accessibility mode: everything in one column, so the big text has room ---- */
+.large-text .dashboard-grid,
+.large-text .costs-grid,
+.large-text .hero-inner,
+.large-text .form-row,
+.large-text .choice-grid {
+  grid-template-columns: 1fr;
+}
+
+.large-text .hero-art {
+  display: none;
+}
+
+.large-text .banner-inner {
+  flex-wrap: wrap;
+  padding-block: 0.5rem;
+}
+
+.large-text .auth .card {
+  max-width: 42rem;
 }

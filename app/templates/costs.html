@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t("costs_title") }} · Demà, millor{% endblock %}
+
+{# A field's error message, and the attributes that link it to its input #}
+{% macro invalid(errors, name) -%}
+  {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+{% macro error(errors, name) -%}
+  {% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% block body %}
+<main class="container">
+  {% include "_flashes.html" %}
+  <h1>{{ t("costs_title") }}</h1>
+  <p class="lead">{{ t("costs_intro") }}</p>
+
+  <div class="costs-grid">
+    <div class="dashboard-column">
+      <section class="panel" aria-labelledby="result-title">
+        <h2 id="result-title" class="panel-title">{{ t("result_total") }}</h2>
+        {% if cost %}
+          <p class="hero-figure">{{ cost.total | money }}</p>
+          <dl class="stats">
+            <div class="stat"><dt>{{ t("result_days") }}</dt><dd>{{ cost.days }}</dd></div>
+          </dl>
+          {% if cost.waiting %}<p class="hint">{{ t("result_waiting") }}</p>{% endif %}
+          {% if cost.by_category %}
+            <h3 class="panel-subtitle">{{ t("by_category") }}</h3>
+            <ul class="category-list">
+              {% for category, amount in cost.by_category %}
+                <li><span>{{ t("cat_" ~ category) }}</span><strong>{{ amount | money }}</strong></li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% else %}
+          <p class="empty-state">{{ t("aid_missing") }}</p>
+        {% endif %}
+      </section>
+
+      <section aria-labelledby="aid-title">
+        <h2 id="aid-title">{{ t("aid_title") }}</h2>
+        <form method="post" class="panel form" novalidate>
+          <input type="hidden" name="form" value="aid">
+          <div class="form-row">
+            <div class="field">
+              <label for="applied_on">{{ t("aid_applied") }}</label>
+              <input id="applied_on" name="applied_on" type="date" required max="{{ today }}"
+                     value="{{ aid_values.get('applied_on') or '' }}" {{ invalid(aid_errors, "applied_on") }}>
+              {{ error(aid_errors, "applied_on") }}
+            </div>
+            <div class="field">
+              <label for="resolved_on">{{ t("aid_resolved") }}</label>
+              <input id="resolved_on" name="resolved_on" type="date" max="{{ today }}"
+                     value="{{ aid_values.get('resolved_on') or '' }}"
+                     aria-describedby="resolved_on-hint{{ ' resolved_on-error' if aid_errors.resolved_on }}"
+                     {% if aid_errors.resolved_on %}aria-invalid="true"{% endif %}>
+              <p class="hint" id="resolved_on-hint">{{ t("aid_resolved_hint") }}</p>
+              {{ error(aid_errors, "resolved_on") }}
+            </div>
+          </div>
+          <button class="button button-secondary" type="submit">{{ t("aid_save") }}</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="dashboard-column">
+      <section aria-labelledby="add-title">
+        <h2 id="add-title">{{ t("expense_add_title") }}</h2>
+        <form method="post" class="panel form" novalidate>
+          <input type="hidden" name="form" value="expense">
+          <div class="form-row form-row-3">
+            <div class="field">
+              <label for="date">{{ t("col_date") }}</label>
+              <input id="date" name="date" type="date" required max="{{ today }}"
+                     value="{{ expense_values.get('date', '') }}" {{ invalid(expense_errors, "date") }}>
+              {{ error(expense_errors, "date") }}
+            </div>
+            <div class="field">
+              <label for="category">{{ t("expense_category") }}</label>
+              <select id="category" name="category" required {{ invalid(expense_errors, "category") }}>
+                <option value="" disabled {{ 'selected' if not expense_values.get('category') }}>{{ t("choose") }}</option>
+                {% for category in categories %}
+                  <option value="{{ category }}" {{ 'selected' if expense_values.get('category') == category }}>{{ t("cat_" ~ category) }}</option>
+                {% endfor %}
+              </select>
+              {{ error(expense_errors, "category") }}
+            </div>
+            <div class="field">
+              <label for="amount">{{ t("expense_amount") }}</label>
+              <input id="amount" name="amount" type="text" inputmode="decimal" required autocomplete="off"
+                     value="{{ expense_values.get('amount', '') }}" {{ invalid(expense_errors, "amount") }}>
+              {{ error(expense_errors, "amount") }}
+            </div>
+          </div>
+          <button class="button button-primary" type="submit">{{ t("expense_add") }}</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="expenses-title">
+        <h2 id="expenses-title">{{ t("expenses_title") }}</h2>
+        <div class="panel">
+          {% if expenses %}
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t("expense_category") }}</th>
+                    <th scope="col" class="number">{{ t("col_amount") }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ t("delete") }}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for expense in expenses %}
+                    <tr>
+                      <td>
+                        {{ t("cat_" ~ expense.category) }}
+                        <span class="cell-detail">{{ expense.date | date_dmy }}</span>
+                      </td>
+                      <td class="number">{{ expense.amount | money }}</td>
+                      <td class="row-action">
+                        <form method="post" action="{{ url_for('main.remove_expense', expense_id=expense.id) }}">
+                          <button class="button button-quiet icon-button" type="submit"
+                                  aria-label="{{ t('delete_expense_label', amount=expense.amount | money, date=expense.date | date_dmy) }}"
+                                  title="{{ t('delete') }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="empty-state">{{ t("expenses_empty") }}</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

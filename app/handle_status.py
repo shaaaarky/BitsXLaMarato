@@ -1,78 +1,108 @@
 # This program handles how the patient is doing day by day:
-#   - checkins: how they say they felt (0 = very bad, 10 = very good)
-#   - predictions: how the forecasting algorithm thinks they'll feel (same scale)
-# The home page uses it for "Estat de demà" and for the history chart.
+#   - checkins: what they answer in "Com et trobes avui?" (six sliders from 1 to 100)
+#   - predictions: what the forecasting model (forecast.py + risk.py) expects for each day
+# The home page uses it for the check-in form, "Estat de demà" and the history chart.
 
+import json
 from datetime import date, timedelta
 from statistics import mean
 
 from .db import get_db
+from .translations import t
 
-HISTORY_DAYS = 30
+FACTORS = ("fatigue", "sleep", "stress", "activity", "impact")  # what the forecasting model uses
+QUESTIONS = ("score",) + FACTORS  # in the order the check-in asks them
 
 
-def save_checkin(user_id, day, score):
-    """Saves how the user felt on `day` (a date), from 0 to 10. Replaces that day's value."""
+def validate_checkin(form):
+    """Returns (data, errors): {"score": 1-100, "fatigue": 1-100, ...} and field -> message."""
+    data, errors = {}, {}
+    for name in QUESTIONS:
+        value = form.get(name, "")
+        if value.isdigit() and 1 <= int(value) <= 100:
+            data[name] = int(value)
+        else:
+            errors[name] = t("err_choose")
+    return data, errors
+
+
+def save_checkin(user_id, day, data):
+    """Saves the check-in for `day` (a date). Replaces that day's answers if there were any."""
     with get_db() as conn:
         conn.execute(
             """
-            INSERT INTO checkins (user_id, date, score) VALUES (?, ?, ?)
-            ON CONFLICT (user_id, date) DO UPDATE SET score = excluded.score
+            INSERT INTO checkins (user_id, date, score, fatigue, sleep, stress, activity, impact)
+            VALUES (:user_id, :date, :score, :fatigue, :sleep, :stress, :activity, :impact)
+            ON CONFLICT (user_id, date) DO UPDATE SET
+                score = excluded.score, fatigue = excluded.fatigue, sleep = excluded.sleep,
+                stress = excluded.stress, activity = excluded.activity, impact = excluded.impact
             """,
-            (user_id, day.isoformat(), score),
+            {"user_id": user_id, "date": day.isoformat(), **data},
         )
 
 
 def get_checkin(user_id, day):
-    """Returns how the user said they felt on `day`, or None if they haven't said."""
+    """Returns that day's answers as a dict, or None if the user hasn't filled it in."""
     with get_db() as conn:
         row = conn.execute(
-            "SELECT score FROM checkins WHERE user_id = ? AND date = ?",
-            (user_id, day.isoformat()),
+            "SELECT * FROM checkins WHERE user_id = ? AND date = ?", (user_id, day.isoformat())
         ).fetchone()
-    return row["score"] if row else None
+    return dict(row) if row else None
 
 
-def save_prediction(user_id, day, score):
-    """Saves how we think the user will feel on `day` (a date), from 0 to 10.
+def get_recent_checkins(user_id, before, days=14):
+    """Complete check-ins (all five model answers) in the `days` days before `before`, oldest first.
+    Each one has its date as a date object."""
+    with get_db() as conn:
+        rows = conn.execute(
+            f"""
+            SELECT * FROM checkins
+            WHERE user_id = ? AND date >= ? AND date < ?
+              AND {" AND ".join(f"{name} IS NOT NULL" for name in FACTORS)}
+            ORDER BY date
+            """,
+            (user_id, (before - timedelta(days=days)).isoformat(), before.isoformat()),
+        ).fetchall()
+    return [{**dict(row), "date": date.fromisoformat(row["date"])} for row in rows]
 
-    This is where the forecasting algorithm plugs in. When it has a result, it calls e.g.
-        save_prediction(user_id, date.today() + timedelta(days=1), 6.5)
-    """
+
+def save_prediction(user_id, day, score, risk=None, details=None):
+    """Saves how we think the user will feel on `day`: score 0-100, the model's risk 0-100 and
+    `details` (its reasons and the weather it used), stored as JSON."""
     with get_db() as conn:
         conn.execute(
             """
-            INSERT INTO predictions (user_id, date, score) VALUES (?, ?, ?)
-            ON CONFLICT (user_id, date) DO UPDATE SET score = excluded.score
+            INSERT INTO predictions (user_id, date, score, risk, details) VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT (user_id, date) DO UPDATE SET
+                score = excluded.score, risk = excluded.risk, details = excluded.details
             """,
-            (user_id, day.isoformat(), round(score, 1)),
+            (user_id, day.isoformat(), round(score, 1), risk, json.dumps(details) if details else None),
         )
 
 
 def get_prediction(user_id, day):
-    """Returns the predicted score for `day`, or None if there's no forecast yet."""
+    """Returns {"score", "risk", "details"} for `day`, or None if there's no forecast yet."""
     with get_db() as conn:
         row = conn.execute(
-            "SELECT score FROM predictions WHERE user_id = ? AND date = ?",
+            "SELECT score, risk, details FROM predictions WHERE user_id = ? AND date = ?",
             (user_id, day.isoformat()),
         ).fetchone()
-    return row["score"] if row else None
+    if row is None:
+        return None
+    return {
+        "score": row["score"],
+        # Older rows have no risk: work it out from the score (the inverse of forecast.py)
+        "risk": row["risk"] if row["risk"] is not None else 100 - row["score"],
+        "details": json.loads(row["details"]) if row["details"] else {},
+    }
 
 
-def status_level(score):
-    """Turns a predicted score into "good", "fair" or "hard" (change the limits here)."""
-    if score >= 7:
-        return "good"
-    if score >= 4:
-        return "fair"
-    return "hard"
-
-
-def get_history(user_id, days=HISTORY_DAYS):
-    """One entry per day for the last `days` days, oldest first, ending today:
+def get_history(user_id, start):
+    """One entry per day from `start` (the day the profile was made) until today, oldest first:
     {"date": date, "felt": int or None, "predicted": float or None}."""
     today = date.today()
-    start = today - timedelta(days=days - 1)
+    start = min(start, today)
+    days = (today - start).days + 1
     period = (user_id, start.isoformat(), today.isoformat())
     with get_db() as conn:
         felt = dict(conn.execute(

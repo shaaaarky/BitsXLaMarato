@@ -7,69 +7,93 @@
 
   <section class="dashboard-section today" aria-labelledby="today-title">
     <h2 id="today-title">{{ t("today_title") }}</h2>
-    <form method="post" action="{{ url_for('main.checkin') }}" class="panel checkin-form">
-      <fieldset>
-        <legend>{{ t("today_intro") }}</legend>
-        <div class="scale">
-          {% for n in range(11) %}
-            <label class="scale-option">
-              <input type="radio" name="score" value="{{ n }}" required
-                     {% if today_score == n %}checked{% endif %}>
-              <span>{{ n }}</span>
-            </label>
-          {% endfor %}
-        </div>
-        <div class="scale-ends" aria-hidden="true">
-          <span>{{ t("today_low") }}</span><span>{{ t("today_high") }}</span>
-        </div>
-      </fieldset>
-      <div class="checkin-actions">
-        <button class="button button-primary" type="submit">
-          {{ t("today_update") if today_score is not none else t("today_save") }}
-        </button>
-        {% if today_score is not none %}
-          <p class="hint">{{ t("today_saved_value", score=today_score) }}</p>
-        {% endif %}
-      </div>
-    </form>
+    <div class="panel checkin-cta">
+      {% if checkin %}
+        <p>{{ t("checkin_done", score=checkin.score) }}</p>
+        <a class="button button-secondary" href="{{ url_for('main.checkin') }}">{{ t("checkin_change") }}</a>
+      {% else %}
+        <p>{{ t("today_intro") }}</p>
+        <a class="button button-primary button-large" href="{{ url_for('main.checkin') }}">{{ t("checkin_start") }}</a>
+      {% endif %}
+    </div>
   </section>
 
   <div class="dashboard-grid">
-    <section class="dashboard-section" aria-labelledby="tomorrow-title">
-      <h2 id="tomorrow-title">{{ t("tomorrow_title") }}</h2>
-      <div class="panel tomorrow">
-        <p class="panel-date">{{ t("tomorrow_date", date=tomorrow | date_dmy) }}</p>
-        {% if prediction is not none %}
-          <p class="tomorrow-label">{{ t("tomorrow_label") }}</p>
-          <p class="hero-figure">{{ prediction | num }} <span>{{ t("out_of_10") }}</span></p>
-          <p class="status status-{{ status }}">
-            {% if status == "good" %}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-            {% elif status == "fair" %}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
-            {% else %}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
+    <div class="dashboard-column">
+      <section class="dashboard-section" aria-labelledby="tomorrow-title">
+        <h2 id="tomorrow-title">{{ t("tomorrow_title") }}</h2>
+        <div class="panel tomorrow">
+          <p class="panel-date">{{ t("tomorrow_date", date=tomorrow | date_dmy) }}</p>
+          {% if prediction %}
+            <p class="tomorrow-label">{{ t("tomorrow_label") }}</p>
+            <p class="hero-figure">{{ prediction.score | round | int }} <span>{{ t("out_of_100") }}</span></p>
+            <p class="status status-{{ status }}">
+              {% if status == "good" %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+              {% elif status == "fair" %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
+              {% endif %}
+              {{ t("status_" ~ status) }}
+            </p>
+            <p class="tomorrow-text">{{ t("status_" ~ status ~ "_text") }}</p>
+
+            {% if prediction.details %}
+              {% set reasons = prediction.details.get("factors", [])[:3] %}
+              <h3 class="panel-subtitle">{{ t("tomorrow_why") }}</h3>
+              {% if reasons %}
+                <ul class="reasons">
+                  {% for reason in reasons %}
+                    <li>{{ t("reason_" ~ reason.key, value=reason.value | num if reason.value is not none else "") }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p>{{ t("tomorrow_no_reasons") }}</p>
+              {% endif %}
+              {% set weather = prediction.details.get("weather") %}
+              {% if weather %}
+                <p class="hint">{{ t("tomorrow_weather", tmax=weather.tmax | num, humidity=weather.humidity | num, pressure=weather.pressure | num) }}</p>
+              {% endif %}
             {% endif %}
-            {{ t("status_" ~ status) }}
-          </p>
-          <p class="tomorrow-text">{{ t("status_" ~ status ~ "_text") }}</p>
-          <p class="hint">{{ t("scale_hint") }}</p>
-        {% else %}
-          <p class="empty-state">{{ t("tomorrow_empty") }}</p>
-        {% endif %}
-      </div>
-    </section>
+            <p class="hint">{{ t("scale_hint") }}</p>
+          {% elif forecast_status == "no_weather" %}
+            <p class="empty-state">{{ t("tomorrow_no_weather") }}</p>
+          {% else %}
+            <p class="empty-state">{{ t("tomorrow_need_data", n=checkins_count) }}</p>
+            <ol class="steps" aria-hidden="true">
+              {% for i in range(5) %}<li class="{{ 'done' if i < checkins_count }}"></li>{% endfor %}
+            </ol>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="costs-title">
+        <h2 id="costs-title">{{ t("costs_title") }}</h2>
+        <div class="panel">
+          {% if cost %}
+            <dl class="stats">
+              <div class="stat"><dt>{{ t("result_total") }}</dt><dd>{{ cost.total | money }}</dd></div>
+              <div class="stat"><dt>{{ t("result_days") }}</dt><dd>{{ cost.days }}</dd></div>
+            </dl>
+          {% else %}
+            <p class="panel-intro">{{ t("costs_intro") }}</p>
+          {% endif %}
+          <a class="button button-secondary" href="{{ url_for('main.costs') }}">{{ t("costs_open") }}</a>
+        </div>
+      </section>
+    </div>
 
     <section class="dashboard-section" aria-labelledby="history-title">
       <h2 id="history-title">{{ t("history_title") }}</h2>
       <div class="panel">
         {% if chart %}
-          <p class="panel-intro">{{ t("history_intro", days=history_days) }}</p>
+          <p class="panel-intro">{{ t("history_intro", date=history_start | date_dmy) }}</p>
           <dl class="stats">
             {% if summary.average is not none %}
               <div class="stat">
                 <dt>{{ t("stat_average") }}</dt>
-                <dd>{{ summary.average | num }} <span>{{ t("out_of_10") }}</span></dd>
+                <dd>{{ summary.average | round | int }} <span>{{ t("out_of_100") }}</span></dd>
               </div>
             {% endif %}
             {% if summary.gap is not none %}

@@ -3,22 +3,32 @@ from functools import wraps
 
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
-from .charts_graphs import history_chart
+from .charts import history_chart
+from .forecast import STATUS, checkins_count, update_tomorrow
+from .handle_costs import (
+    CATEGORIES, add_expense, delete_expense, get_aid, get_expenses, hidden_cost, save_aid,
+    validate_aid, validate_expense,
+)
 from .handle_login import check_login, create_user, get_user
 from .handle_profile import SEXES, get_profile, save_profile, validate_profile
 from .handle_status import (
-    HISTORY_DAYS, get_checkin, get_history, get_prediction, save_checkin, status_level, summarize,
+    QUESTIONS, get_checkin, get_history, get_prediction, save_checkin, summarize,
+    validate_checkin,
 )
-from .translations import DEFAULT_LANGUAGE, LANGUAGES, format_number, t
+from .risk import nivell_de_risc
+from .translations import DEFAULT_LANGUAGE, LANGUAGES, format_money, format_number, t
 
 bp = Blueprint("main", __name__)
 
 
+# ---- Things every page needs ----
+
 @bp.before_app_request
 def load_request_state():
-    # Language chosen in the banner (saved in a cookie so it survives logging out)
+    # Language and accessibility mode chosen in the banner (cookies, so they survive logging out)
     lang = request.cookies.get("lang")
     g.lang = lang if lang in LANGUAGES else DEFAULT_LANGUAGE
+    g.large_text = request.cookies.get("large_text") == "1"
 
     # The logged-in user, if any. If their account no longer exists
     # (e.g. someone reset the database), log them out.
@@ -36,6 +46,12 @@ def template_helpers():
 def number_filter(value):
     """6.5 -> 6,5 (or 6.5 in English)"""
     return format_number(value)
+
+
+@bp.app_template_filter("money")
+def money_filter(amount):
+    """1234.5 -> 1.234,50 € (or €1,234.50 in English)"""
+    return format_money(amount)
 
 
 @bp.app_template_filter("phone")
@@ -61,21 +77,40 @@ def login_required(view):
     return wrapped
 
 
-@bp.route("/idioma/<lang>")
-def set_language(lang):
-    # Go back to the page the user was on (only paths inside this site)
+ONE_YEAR = 60 * 60 * 24 * 365
+
+
+def back_to_page():
+    """Redirect to ?next= (the page the user was on), but only to paths inside this site."""
     next_page = request.args.get("next", "/")
     if not next_page.startswith("/") or next_page.startswith(("//", "/\\")):
         next_page = "/"
-    response = redirect(next_page)
+    return redirect(next_page)
+
+
+@bp.route("/idioma/<lang>")
+def set_language(lang):
+    response = back_to_page()
     if lang in LANGUAGES:
-        response.set_cookie("lang", lang, max_age=60 * 60 * 24 * 365, samesite="Lax")
+        response.set_cookie("lang", lang, max_age=ONE_YEAR, samesite="Lax")
     return response
 
 
+@bp.route("/text-gran/<state>")
+def set_large_text(state):
+    # Accessibility mode: very big text, stronger contrast and everything in one column
+    response = back_to_page()
+    if state == "on":
+        response.set_cookie("large_text", "1", max_age=ONE_YEAR, samesite="Lax")
+    else:
+        response.delete_cookie("large_text")
+    return response
+
+
+# ---- Home: landing page, or the check-in button, tomorrow's forecast and the history ----
+
 @bp.route("/")
 def index():
-    # Logged out: the landing page explaining the app. Logged in: the user's home.
     if "user_id" not in session:
         return render_template("landing.html")
     user_id = session["user_id"]
@@ -84,33 +119,106 @@ def index():
         return redirect(url_for("main.edit_profile"))
 
     tomorrow = date.today() + timedelta(days=1)
-    prediction = get_prediction(user_id, tomorrow)  # None until the algorithm writes one
-    history = get_history(user_id)
+    prediction = get_prediction(user_id, tomorrow)
+    forecast_status = "ok"
+    if prediction is None:  # first visit today, or not enough data yet
+        forecast_status = update_tomorrow(user_id)
+        prediction = get_prediction(user_id, tomorrow)
+
+    # The history starts the day the profile was made
+    history_start = date.fromisoformat(profile["created_on"]) if profile["created_on"] else date.today()
+    history = get_history(user_id, history_start)
     return render_template(
         "index.html",
         profile=profile,
-        today_score=get_checkin(user_id, date.today()),
+        checkin=get_checkin(user_id, date.today()),
         tomorrow=tomorrow,
         prediction=prediction,
-        status=None if prediction is None else status_level(prediction),
-        history_days=HISTORY_DAYS,
+        status=STATUS[nivell_de_risc(prediction["risk"])] if prediction else None,
+        forecast_status=forecast_status,
+        checkins_count=checkins_count(user_id),
+        history_start=history_start,
         summary=summarize(history),
         chart=history_chart(history),
+        cost=hidden_cost(get_expenses(user_id), get_aid(user_id)),
     )
 
 
-@bp.route("/avui", methods=["POST"])
+# ---- Daily check-in: one question at a time, with a slider from 1 to 100 ----
+
+@bp.route("/registre", methods=["GET", "POST"])
 @login_required
 def checkin():
-    # "How are you feeling today?" form at the top of the home page
-    score = request.form.get("score", "")
-    if score.isdigit() and 0 <= int(score) <= 10:
-        save_checkin(session["user_id"], date.today(), int(score))
-        flash(t("flash_checkin_saved"), "success")
-    else:
+    user_id = session["user_id"]
+    errors = {}
+    if request.method == "POST":
+        data, errors = validate_checkin(request.form)
+        if not errors:
+            save_checkin(user_id, date.today(), data)
+            update_tomorrow(user_id)  # new answers, new forecast
+            flash(t("flash_checkin_saved"), "success")
+            return redirect(url_for("main.index"))
         flash(t("flash_checkin_invalid"))
-    return redirect(url_for("main.index"))
+        values = request.form
+    else:
+        values = get_checkin(user_id, date.today()) or {}  # changing today's answers
 
+    # Each slider starts on today's answer, or in the middle
+    questions = []
+    for name in QUESTIONS:
+        value = values.get(name)
+        value = int(value) if str(value).isdigit() and 1 <= int(value) <= 100 else 50
+        questions.append({"name": name, "value": value, "kind": "quality" if name in ("score", "sleep") else "amount"})
+    return render_template("checkin.html", questions=questions, errors=errors)
+
+
+# ---- Hidden cost calculator ----
+
+@bp.route("/costos", methods=["GET", "POST"])
+@login_required
+def costs():
+    user_id = session["user_id"]
+    expense_errors, aid_errors = {}, {}
+    if request.method == "POST":
+        if request.form.get("form") == "aid":
+            data, aid_errors = validate_aid(request.form)
+            if not aid_errors:
+                save_aid(user_id, data)
+                flash(t("flash_aid_saved"), "success")
+                return redirect(url_for("main.costs"))
+        else:
+            data, expense_errors = validate_expense(request.form)
+            if not expense_errors:
+                add_expense(user_id, data)
+                flash(t("flash_expense_added"), "success")
+                return redirect(url_for("main.costs"))
+
+    expenses = get_expenses(user_id)
+    aid = get_aid(user_id)
+    today = date.today().isoformat()
+    return render_template(
+        "costs.html",
+        expenses=expenses,
+        aid=aid,
+        cost=hidden_cost(expenses, aid),
+        categories=CATEGORIES,
+        expense_errors=expense_errors,
+        expense_values=request.form if expense_errors else {"date": today},
+        aid_errors=aid_errors,
+        aid_values=request.form if aid_errors else (aid or {}),
+        today=today,
+    )
+
+
+@bp.route("/costos/<int:expense_id>/esborra", methods=["POST"])
+@login_required
+def remove_expense(expense_id):
+    delete_expense(session["user_id"], expense_id)
+    flash(t("flash_expense_deleted"), "success")
+    return redirect(url_for("main.costs"))
+
+
+# ---- Log in and create an account ----
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -149,6 +257,14 @@ def register():
     return render_template("login.html", register=True)
 
 
+@bp.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("main.index"))
+
+
+# ---- Profile ----
+
 @bp.route("/perfil")
 @login_required
 def profile():
@@ -185,9 +301,3 @@ def edit_profile():
         min_date=today.replace(year=today.year - 120).isoformat(),
         max_date=today.isoformat(),
     )
-
-
-@bp.route("/logout", methods=["POST"])
-def logout():
-    session.clear()
-    return redirect(url_for("main.index"))

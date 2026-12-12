@@ -1,3 +1,9 @@
 .venv/
 __pycache__/
 app/data/main.db
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+.DS_Store

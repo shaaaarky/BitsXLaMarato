@@ -80,7 +80,7 @@ def validate_profile(form, user_id):
     sexe = form.get("sexe", "")
     data["sexe"] = sexe
     if sexe not in SEXES:
-        errors["sexe"] = t("err_sex_required")
+        errors["sexe"] = t("err_choose")
 
     return data, errors
 
@@ -92,12 +92,12 @@ def get_profile(user_id):
 
 
 def save_profile(user_id, data):
-    """Creates the profile, or updates it if it already exists."""
+    """Creates the profile (remembering today as the day it started), or updates it."""
     with get_db() as conn:
         conn.execute(
             """
-            INSERT INTO profiles (user_id, nom, cognoms, dni, telefon, data_naixement, sexe)
-            VALUES (:user_id, :nom, :cognoms, :dni, :telefon, :data_naixement, :sexe)
+            INSERT INTO profiles (user_id, nom, cognoms, dni, telefon, data_naixement, sexe, created_on)
+            VALUES (:user_id, :nom, :cognoms, :dni, :telefon, :data_naixement, :sexe, :created_on)
             ON CONFLICT (user_id) DO UPDATE SET
                 nom = excluded.nom,
                 cognoms = excluded.cognoms,
@@ -106,5 +106,5 @@ def save_profile(user_id, data):
                 data_naixement = excluded.data_naixement,
                 sexe = excluded.sexe
             """,
-            {"user_id": user_id, **data},
+            {"user_id": user_id, **data, "created_on": date.today().isoformat()},
         )

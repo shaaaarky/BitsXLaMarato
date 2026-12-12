@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ g.lang }}">
+<html lang="{{ g.lang }}"{% if g.large_text %} class="large-text"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   <script src="{{ url_for('static', filename='js/menu.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chart.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/checkin.js') }}" defer></script>
 </head>
 <body>
   <header class="banner">
@@ -20,10 +21,17 @@
 
       {# Dropdowns: they work without JavaScript; menu.js closes them on outside click / Escape #}
       <div class="banner-actions">
+        {% set large_text_label = t("large_text_off") if g.large_text else t("large_text_on") %}
+        <a class="dropdown-button a11y-toggle{{ ' is-on' if g.large_text }}" title="{{ large_text_label }}"
+           href="{{ url_for('main.set_large_text', state='off' if g.large_text else 'on', next=request.path) }}">
+          <span aria-hidden="true">Aa</span>
+          <span class="visually-hidden">{{ large_text_label }}</span>
+        </a>
+
         <details class="dropdown" data-menu>
           <summary class="dropdown-button lang-button">
             <img class="flag" src="{{ url_for('static', filename='img/flags/' ~ g.lang ~ '.svg') }}" alt="" width="24" height="16">
-            <span aria-hidden="true">{{ g.lang | upper }}</span>
+            <span class="lang-code" aria-hidden="true">{{ g.lang | upper }}</span>
             <span class="visually-hidden">{{ t("language") }}: {{ languages[g.lang] }}</span>
             <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>

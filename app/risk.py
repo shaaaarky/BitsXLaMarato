@@ -1,4 +1,4 @@
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, field
 from typing import Sequence
 
 # El component "frozen" fa que la dataclass sigui immutable, així no es poden actualitzar per error 
@@ -28,6 +28,10 @@ class Resultat: #Tipus que recull la puntuació del dia seguent, el classifica("
     score: float
     classificacio: str
     motius: list[str]
+    # Per a la web: "baix" / "moderat" / "alt", i els factors com a (clau, punts, valor) de més a
+    # menys punts, perquè l'app els pugui traduir (les claus són a app/translations.py, "reason_<clau>")
+    nivell: str = "baix"
+    factors: list[tuple[str, float, float | None]] = field(default_factory=list)
 
 
 def part_positiva(x: float) -> float: 
@@ -65,40 +69,41 @@ def prediu_dema(ultims_5_dies: Sequence[DiaHistoric],previsio_dema: PrevisioDema
     dp = p - avui.pressure
     dl = ll - L
 
-    # Cada terme de la fórmula: (punts, text)
-    termes: list[tuple[float, str]] = [
-        (10 * part_positiva(F - 3), "Fatiga elevada els últims 5 dies"),
-        (10 * part_positiva(3 - S), "Son poc reparador els últims 5 dies"),
-        (7.5 * part_positiva(E - 3), "Estrès elevat els últims 5 dies"),
-        (5 * part_positiva(A - 4), "Activitat molt intensa els últims 5 dies"),
-        (10 * part_positiva(I - 3), "Impacte alt els últims 5 dies"),
+    # Cada terme de la fórmula: (punts, text, clau per traduir-lo, valor que surt al text)
+    termes: list[tuple[float, str, str, float | None]] = [
+        (10 * part_positiva(F - 3), "Fatiga elevada els últims 5 dies", "fatigue", None),
+        (10 * part_positiva(3 - S), "Son poc reparador els últims 5 dies", "sleep", None),
+        (7.5 * part_positiva(E - 3), "Estrès elevat els últims 5 dies", "stress", None),
+        (5 * part_positiva(A - 4), "Activitat molt intensa els últims 5 dies", "activity", None),
+        (10 * part_positiva(I - 3), "Impacte alt els últims 5 dies", "impact", None),
     ]
 
     if 27 <= t < 30:
-        termes.append((5, f"Temperatura prevista alta de {format(t)} °C"))
+        termes.append((5, f"Temperatura prevista alta de {format(t)} °C", "temp_high", t))
     if t >= 30:
-        termes.append((10, f"Calor prevista de {format(t)} °C"))
+        termes.append((10, f"Calor prevista de {format(t)} °C", "heat", t))
     if dt >= 5:
-        termes.append((10, f"Pujada de temperatura prevista de {format(dt)} °C"))
+        termes.append((10, f"Pujada de temperatura prevista de {format(dt)} °C", "temp_rise", dt))
     if dt <= -5:
-        termes.append((10, f"Baixada de temperatura prevista de {format(-dt)} °C"))
+        termes.append((10, f"Baixada de temperatura prevista de {format(-dt)} °C", "temp_drop", -dt))
     if h >= 70:
-        termes.append((5, f"Humitat prevista alta ({format(h)} %)"))
+        termes.append((5, f"Humitat prevista alta ({format(h)} %)", "humidity", h))
     if abs(dp) >= 8:
-        termes.append((5, f"Canvi de pressió previst de {format(abs(dp))} hPa"))
+        termes.append((5, f"Canvi de pressió previst de {format(abs(dp))} hPa", "pressure", abs(dp)))
     if abs(dl) >= 1.5:
-        termes.append((2, f"Hores de llum diferents de la mitjana ({format(abs(dl))} h)"))
+        termes.append((2, f"Hores de llum diferents de la mitjana ({format(abs(dl))} h)", "daylight", abs(dl)))
 
     # Puntuació total (màxim 100)
     total = 0.0
-    for punts, _ in termes:
+    for punts, *_ in termes:
         total += punts
     score = round(min(100.0, total), 2)
 
     # Classificació
-    if score < 30:
+    nivell = nivell_de_risc(score)
+    if nivell == "baix":
         classificacio = "Risc baix —> Dia probablement estable"
-    elif score < 60:
+    elif nivell == "moderat":
         classificacio = "Risc moderat —> Val la pena planificar amb més marge"
     else:
         classificacio = "Risc alt —> Possible dia de més impacte"
@@ -107,10 +112,20 @@ def prediu_dema(ultims_5_dies: Sequence[DiaHistoric],previsio_dema: PrevisioDema
     amb_punts = [terme for terme in termes if terme[0] > 0]
     amb_punts.sort(key=puntuacio_terme, reverse=True)
     motius: list[str] = []
-    for punts, text in amb_punts[:3]:
+    for punts, text, *_ in amb_punts[:3]:
         motius.append(f"{text} (+{format(round(punts, 2))})")
 
-    return Resultat(score=score, classificacio=classificacio, motius=motius)
+    factors = [(clau, round(punts, 2), valor) for punts, _, clau, valor in amb_punts]
+    return Resultat(score=score, classificacio=classificacio, motius=motius, nivell=nivell, factors=factors)
+
+
+def nivell_de_risc(score: float) -> str:
+    """0-100 -> "baix" (< 30), "moderat" (< 60) o "alt"."""
+    if score < 30:
+        return "baix"
+    if score < 60:
+        return "moderat"
+    return "alt"
 
 
 def puntuacio_terme(terme: tuple[float, str]) -> float:

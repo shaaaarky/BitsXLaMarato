@@ -112,3 +112,23 @@ a:hover { text-decoration-thickness: 2px; }
     animation: none !important;
   }
 }
+
+/* ---- Accessibility mode (the "Aa" button in the banner) ----
+   Much bigger text, darker secondary text and borders, thicker underlines.
+   Layout changes for this mode are in layout.css and components.css. */
+.large-text {
+  font-size: 150%; /* 24px base instead of 18px; everything sized in rem grows with it */
+  --text: #15120f;
+  --muted: #38322d;
+  --border: #b3a797;
+  --border-strong: #5c5248;
+}
+
+.large-text body {
+  line-height: 1.7;
+  font-weight: 500;
+}
+
+.large-text a {
+  text-decoration-thickness: 2px;
+}
