@@ -1,0 +1,211 @@
+/* Page-level structure: containers, banner, login screen. */
+
+/* Spans the whole screen with side margins, so content lines up with the banner */
+.container {
+  width: 100%;
+  padding: 0 1rem;
+}
+
+main {
+  flex: 1; /* pushes the footer to the bottom on short pages */
+}
+
+main.container {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* Banner at the top of every page */
+.banner {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Home page: two sections, side by side on wide screens */
+.today {
+  margin-top: 1.5rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.dashboard-section {
+  min-width: 0; /* lets the chart shrink inside the grid */
+}
+
+@media (min-width: 64rem) {
+  .dashboard-grid {
+    grid-template-columns: minmax(18rem, 1fr) 2fr;
+    align-items: start;
+  }
+}
+
+/* Optional notice band under the banner (see {% block notice %} in base.html) */
+.notice {
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.notice .container {
+  padding-block: 0.75rem;
+}
+
+.notice p {
+  margin: 0;
+}
+
+/* Login and register: card near the top, with room above it */
+.auth {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1rem 3rem;
+}
+
+.auth .card {
+  width: 100%;
+  max-width: 28rem;
+}
+
+/* Landing page */
+.hero {
+  padding-block: 2.5rem 2rem;
+}
+
+.hero-inner {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.hero-text {
+  max-width: 40rem;
+}
+
+.hero-art {
+  display: none; /* only on wider screens */
+}
+
+.features {
+  padding-block: 1.5rem 3.5rem;
+}
+
+.features h2 {
+  margin-bottom: 1.25rem;
+}
+
+/* Footer on every page */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.site-footer p {
+  margin: 0;
+  max-width: none;
+}
+
+/* ---- Phones (narrower than 576px) ---- */
+@media (max-width: 35.99rem) {
+  /* The card fills the screen instead of floating in the middle */
+  .auth {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .auth .card {
+    flex: 1;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 2.5rem 1.25rem;
+  }
+
+  main.container {
+    padding-top: 1.5rem;
+  }
+
+  .banner-inner {
+    gap: 0.5rem;
+  }
+
+  .banner .brand {
+    font-size: 1.0625rem;
+  }
+}
+
+/* ---- Desktop (768px and wider) ---- */
+@media (min-width: 48rem) {
+  .container {
+    padding: 0 2rem;
+  }
+
+  main.container {
+    padding-top: 3rem;
+  }
+
+  .banner-inner {
+    min-height: 4.5rem;
+  }
+
+  .auth {
+    padding-top: 4.5rem; /* space between the banner and the login box */
+  }
+
+  .hero {
+    padding-block: 4.5rem 3.5rem;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 3rem;
+  }
+
+  .hero-art {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    justify-self: end;
+  }
+
+  .features {
+    padding-bottom: 5rem;
+  }
+
+  .auth .card {
+    max-width: 34rem;
+    padding: 3rem;
+  }
+}
+
+/* ---- Wide desktop (1280px and wider) ---- */
+@media (min-width: 80rem) {
+  .container {
+    padding: 0 3rem;
+  }
+
+  .auth {
+    padding-top: 6rem;
+  }
+}

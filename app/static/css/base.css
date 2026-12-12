@@ -1,0 +1,114 @@
+/* Colours, fonts and basic element styles. Change the palette here. */
+
+:root {
+  --bg: #f6f2ec;          /* warm cream page */
+  --surface: #fffdfa;     /* cards, inputs */
+  --text: #2e2a27;
+  --muted: #5c554f;
+  --border: #e4dcd1;      /* decorative lines */
+  --border-strong: #8f8376; /* input borders, 3:1 contrast */
+  --accent: #3d7566;      /* soft sage-teal */
+  --accent-hover: #335f53;
+  --accent-text: #ffffff;
+  --accent-soft: #e3efe9;
+  --link: #2f6b5c;
+  --error-bg: #fbeae6;
+  --error-text: #8c2f22;
+  --success-bg: #e5f1e9;
+  --success-text: #245a3d;
+  --warning-bg: #fcf0d9;
+  --warning-text: #74480a;
+  --series-felt: #1a7f5e;      /* chart lines: checked for colour blindness and contrast */
+  --series-predicted: #d6772f;
+  --shadow: 0 1px 2px rgb(60 45 30 / 0.06), 0 8px 24px rgb(60 45 30 / 0.08);
+  --art-sky: #e3efe9;     /* landing illustration */
+  --art-sun: #f0c58e;
+  --art-hill-back: #9cc7b8;
+  --art-hill-front: #3d7566;
+
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --radius-small: 10px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 112.5%; /* 18px base: easier to read than the 16px default */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh; /* phones: ignores the browser's address bar */
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+  font-weight: 700;
+  overflow-wrap: break-word; /* long emails don't overflow on phones */
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.375rem; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.125rem; }
+  h2 { font-size: 1.5rem; }
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: 70ch; /* long lines are hard to read */
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+[hidden] {
+  display: none !important; /* wins over .button { display: inline-flex } */
+}
+
+/* Hidden on screen but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A clear focus ring for keyboard users, never removed */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

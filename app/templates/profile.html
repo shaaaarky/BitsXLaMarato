@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t("nav_profile") }} · Demà, millor{% endblock %}
+
+{% block body %}
+<main class="auth">
+  <div class="card">
+    <h1>{{ t("nav_profile") }}</h1>
+
+    {% include "_flashes.html" %}
+
+    <dl class="details">
+      <div><dt>{{ t("field_nom") }}</dt><dd>{{ profile.nom }}</dd></div>
+      <div><dt>{{ t("field_cognoms") }}</dt><dd>{{ profile.cognoms }}</dd></div>
+      <div><dt>{{ t("email") }}</dt><dd>{{ g.user.email }}</dd></div>
+      <div><dt>{{ t("field_telefon") }}</dt><dd>{{ profile.telefon | phone }}</dd></div>
+      <div><dt>{{ t("field_dni") }}</dt><dd>{{ profile.dni }}</dd></div>
+      <div><dt>{{ t("field_data_naixement") }}</dt><dd>{{ profile.data_naixement | date_dmy }}</dd></div>
+      <div><dt>{{ t("field_sexe") }}</dt><dd>{{ t("sex_" ~ profile.sexe) }}</dd></div>
+    </dl>
+
+    <a class="button button-primary button-block" href="{{ url_for('main.edit_profile') }}">{{ t("edit_details") }}</a>
+  </div>
+</main>
+{% endblock %}
