@@ -1,1 +1,2 @@
-This is our solution to the problem "Demà, millor" proposed by the sponsors at the #BitsXLaMarato hackathon
+Aquesta és la nostra implementació del repte "Demà millor" per la hackathon #BitsXLaMarató
+
