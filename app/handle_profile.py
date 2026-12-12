@@ -80,7 +80,7 @@ def validate_profile(form, user_id):
     sexe = form.get("sexe", "")
     data["sexe"] = sexe
     if sexe not in SEXES:
-        errors["sexe"] = t("err_sex_required")
+        errors["sexe"] = t("err_choose")
 
     return data, errors
 

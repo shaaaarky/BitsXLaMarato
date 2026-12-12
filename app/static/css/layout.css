@@ -46,13 +46,36 @@ main.container {
   margin-top: 2rem;
 }
 
-.dashboard-section {
-  min-width: 0; /* lets the chart shrink inside the grid */
+.dashboard-section,
+.dashboard-column {
+  min-width: 0; /* lets the chart and tables shrink inside the grid */
+}
+
+.dashboard-column {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+.dashboard-column > * {
+  min-width: 0; /* a wide table scrolls inside its card instead of widening the page */
+}
+
+/* Cost calculator: result and dates on the left, expenses on the right */
+.costs-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
 }
 
 @media (min-width: 64rem) {
   .dashboard-grid {
     grid-template-columns: minmax(18rem, 1fr) 2fr;
+    align-items: start;
+  }
+
+  .costs-grid {
+    grid-template-columns: minmax(20rem, 1fr) 1.4fr;
     align-items: start;
   }
 }

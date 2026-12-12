@@ -1,10 +1,68 @@
+# Weather from Open-Meteo (free, no API key needed).
+#   - get_daily_weather(): what the forecasting model (risk.py) needs for each day:
+#     max temperature, humidity, pressure and hours of daylight, from past days to tomorrow.
+#   - The live monitor from "Requisit 2" (written by wen14c) is now a command:
+#       flask --app app weather
+
 import json
 import time
 import urllib.request
-from datetime import datetime
+from datetime import date, datetime
 
+import click
+
+# Barcelona. When users can choose their city, pass their coordinates instead.
 LAT = 41.3874
 LON = 2.1686
+
+CACHE_SECONDS = 60 * 60  # the forecast doesn't change much within an hour
+RETRY_SECONDS = 5 * 60   # after a failed request, wait this long before trying again
+_cache = {}              # (lat, lon, past_days) -> (when it was fetched, data)
+
+
+def get_daily_weather(lat=LAT, lon=LON, past_days=14):
+    """Returns {date: {"tmax", "humidity", "pressure", "daylight"}} from `past_days` ago until
+    tomorrow (daylight in hours), or None if Open-Meteo can't be reached."""
+    key = (lat, lon, past_days)
+    cached = _cache.get(key)
+    if cached and time.monotonic() - cached[0] < CACHE_SECONDS:
+        return cached[1]
+
+    url = (
+        "https://api.open-meteo.com/v1/forecast?"
+        f"latitude={lat}&longitude={lon}&"
+        "daily=temperature_2m_max,relative_humidity_2m_mean,surface_pressure_mean,daylight_duration&"
+        f"past_days={past_days}&forecast_days=2&"
+        "timezone=Europe%2FMadrid"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            daily = json.load(response)["daily"]
+    except (OSError, ValueError, KeyError) as error:
+        print(f"[weather] Couldn't get the forecast from Open-Meteo: {error}")
+        _cache[key] = (time.monotonic() - CACHE_SECONDS + RETRY_SECONDS, None)
+        return None
+
+    data = {}
+    for i, day in enumerate(daily["time"]):
+        tmax = daily["temperature_2m_max"][i]
+        humidity = daily["relative_humidity_2m_mean"][i]
+        pressure = daily["surface_pressure_mean"][i]
+        daylight = daily["daylight_duration"][i]
+        if None in (tmax, humidity, pressure, daylight):
+            continue  # Open-Meteo sometimes has gaps; skip that day
+        data[date.fromisoformat(day)] = {
+            "tmax": tmax,
+            "humidity": humidity,
+            "pressure": pressure,
+            "daylight": round(daylight / 3600, 2),  # the API gives seconds
+        }
+    _cache[key] = (time.monotonic(), data)
+    return data
+
+
+# ---- Live monitor (Requisit 2, by wen14c) ----
+
 INTERVAL_SEGONS = 15
 
 
@@ -25,7 +83,7 @@ def obtenir_dades_entorn(latitud: float, longitud: float) -> dict | None:
             horari = dades["hourly"]
             diari = dades["daily"]
 
-            # Hora actual redondeada a la hora en punto para buscar en el historial
+            # Hora actual arrodonida a l'hora en punt per buscar-la a l'historial
             hora_actual_prefix = actual["time"][:13] + ":00"
             hores = horari["time"]
             temps = horari["temperature_2m"]
@@ -37,7 +95,7 @@ def obtenir_dades_entorn(latitud: float, longitud: float) -> dict | None:
                     temp_fa_24h = temps[idx_ara - 24]
                     canvi_24h = round(actual["temperature_2m"] - temp_fa_24h, 1)
 
-            # Horas de luz del día actual (la API lo da en segundos)
+            # Hores de llum d'avui (l'API les dona en segons)
             hores_llum = round(diari["daylight_duration"][-1] / 3600, 2)
 
             return {
@@ -54,7 +112,9 @@ def obtenir_dades_entorn(latitud: float, longitud: float) -> dict | None:
         return None
 
 
-def main() -> None:
+@click.command("weather")
+def weather_monitor_command():
+    """Mostra el temps actual de Barcelona cada 15 segons (Ctrl+C per aturar)."""
     print("Iniciant monitor d'entorn - Requisit 2 (Prem Ctrl+C per aturar)...\n")
     darrera_lectura = None
 
@@ -92,7 +152,3 @@ def main() -> None:
 
     except KeyboardInterrupt:
         print("\nMonitor aturat correctament.")
-
-
-if __name__ == "__main__":
-    main()

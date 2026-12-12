@@ -110,10 +110,30 @@ STRINGS = {
     # Home: how do you feel today
     "today_title": {"ca": "Com et trobes avui?", "es": "¿Cómo te encuentras hoy?", "en": "How are you feeling today?"},
     "today_intro": {
-        "ca": "Tria un número del 0 (molt malament) al 10 (molt bé).",
-        "es": "Elige un número del 0 (muy mal) al 10 (muy bien).",
-        "en": "Pick a number from 0 (very bad) to 10 (very good).",
+        "ca": "Sis preguntes ràpides sobre el teu dia. Ens ajuden a preveure com et trobaràs demà.",
+        "es": "Seis preguntas rápidas sobre tu día. Nos ayudan a prever cómo te encontrarás mañana.",
+        "en": "Six quick questions about your day. They help us predict how you'll feel tomorrow.",
     },
+    "q_score": {"ca": "En general, com et trobes?", "es": "En general, ¿cómo te encuentras?", "en": "Overall, how do you feel?"},
+    "q_fatigue": {"ca": "Quanta fatiga has tingut?", "es": "¿Cuánta fatiga has tenido?", "en": "How much fatigue have you had?"},
+    "q_fatigue_low": {"ca": "Gens", "es": "Nada", "en": "None"},
+    "q_fatigue_high": {"ca": "Molta", "es": "Mucha", "en": "A lot"},
+    "q_sleep": {"ca": "Com has dormit aquesta nit?", "es": "¿Cómo has dormido esta noche?", "en": "How did you sleep last night?"},
+    "q_sleep_low": {"ca": "Molt malament", "es": "Muy mal", "en": "Very badly"},
+    "q_sleep_high": {"ca": "Molt bé", "es": "Muy bien", "en": "Very well"},
+    "q_stress": {"ca": "Quant estrès has tingut?", "es": "¿Cuánto estrés has tenido?", "en": "How stressed have you been?"},
+    "q_stress_low": {"ca": "Gens", "es": "Nada", "en": "Not at all"},
+    "q_stress_high": {"ca": "Molt", "es": "Mucho", "en": "Very"},
+    "q_activity": {"ca": "Quanta activitat física has fet?", "es": "¿Cuánta actividad física has hecho?", "en": "How much physical activity have you done?"},
+    "q_activity_low": {"ca": "Gens", "es": "Nada", "en": "None"},
+    "q_activity_high": {"ca": "Molt intensa", "es": "Muy intensa", "en": "Very intense"},
+    "q_impact": {
+        "ca": "Quant t'han afectat els símptomes en el dia a dia?",
+        "es": "¿Cuánto te han afectado los síntomas en el día a día?",
+        "en": "How much have your symptoms affected your day?",
+    },
+    "q_impact_low": {"ca": "Gens", "es": "Nada", "en": "Not at all"},
+    "q_impact_high": {"ca": "Molt", "es": "Mucho", "en": "A lot"},
     "today_low": {"ca": "Molt malament", "es": "Muy mal", "en": "Very bad"},
     "today_high": {"ca": "Molt bé", "es": "Muy bien", "en": "Very good"},
     "today_save": {"ca": "Desa", "es": "Guardar", "en": "Save"},
@@ -129,9 +149,9 @@ STRINGS = {
         "en": "Thanks! We've saved how you feel today.",
     },
     "flash_checkin_invalid": {
-        "ca": "Tria un número del 0 al 10.",
-        "es": "Elige un número del 0 al 10.",
-        "en": "Choose a number from 0 to 10.",
+        "ca": "Respon totes les preguntes.",
+        "es": "Responde todas las preguntas.",
+        "en": "Please answer all the questions.",
     },
 
     # Home: tomorrow
@@ -160,11 +180,39 @@ STRINGS = {
         "es": "Mañana podría ser un día difícil. Reserva tiempo para descansar y, si notas síntomas nuevos, consulta a tu equipo médico.",
         "en": "Tomorrow could be a hard day. Set aside time to rest and, if you notice new symptoms, talk to your medical team.",
     },
-    "tomorrow_empty": {
-        "ca": "Encara no tenim la previsió de demà. Apareixerà aquí quan estigui llesta.",
-        "es": "Todavía no tenemos la previsión de mañana. Aparecerá aquí cuando esté lista.",
-        "en": "Tomorrow's forecast isn't ready yet. It will show up here when it is.",
+    "tomorrow_need_data": {
+        "ca": "Per fer la previsió necessitem que omplis el registre durant 5 dies. Ara en tens {n} de 5.",
+        "es": "Para hacer la previsión necesitamos que rellenes el registro durante 5 días. Ahora tienes {n} de 5.",
+        "en": "To make a forecast we need 5 days of check-ins. You have {n} of 5 so far.",
     },
+    "tomorrow_no_weather": {
+        "ca": "Ara mateix no podem obtenir la previsió del temps. Torna-ho a provar d'aquí a una estona.",
+        "es": "Ahora mismo no podemos obtener la previsión del tiempo. Vuelve a probarlo dentro de un rato.",
+        "en": "We can't get the weather forecast right now. Please try again in a while.",
+    },
+    "tomorrow_why": {"ca": "Per què?", "es": "¿Por qué?", "en": "Why?"},
+    "tomorrow_no_reasons": {
+        "ca": "Ni els teus registres ni el temps fan pensar en un dia difícil.",
+        "es": "Ni tus registros ni el tiempo hacen pensar en un día difícil.",
+        "en": "Neither your check-ins nor the weather point to a hard day.",
+    },
+    "tomorrow_weather": {
+        "ca": "Temps previst: màxima de {tmax} °C, humitat del {humidity} % i pressió de {pressure} hPa.",
+        "es": "Tiempo previsto: máxima de {tmax} °C, humedad del {humidity} % y presión de {pressure} hPa.",
+        "en": "Weather forecast: high of {tmax} °C, {humidity}% humidity and {pressure} hPa pressure.",
+    },
+    "reason_fatigue": {"ca": "Fatiga elevada els últims 5 dies", "es": "Fatiga elevada los últimos 5 días", "en": "High fatigue over the last 5 days"},
+    "reason_sleep": {"ca": "Son poc reparador els últims 5 dies", "es": "Sueño poco reparador los últimos 5 días", "en": "Poor sleep over the last 5 days"},
+    "reason_stress": {"ca": "Estrès elevat els últims 5 dies", "es": "Estrés elevado los últimos 5 días", "en": "High stress over the last 5 days"},
+    "reason_activity": {"ca": "Activitat molt intensa els últims 5 dies", "es": "Actividad muy intensa los últimos 5 días", "en": "Very intense activity over the last 5 days"},
+    "reason_impact": {"ca": "Els símptomes t'han afectat molt els últims 5 dies", "es": "Los síntomas te han afectado mucho los últimos 5 días", "en": "Symptoms have affected you a lot over the last 5 days"},
+    "reason_temp_high": {"ca": "Temperatura alta prevista ({value} °C)", "es": "Temperatura alta prevista ({value} °C)", "en": "High temperature forecast ({value} °C)"},
+    "reason_heat": {"ca": "Calor prevista ({value} °C)", "es": "Calor prevista ({value} °C)", "en": "Heat forecast ({value} °C)"},
+    "reason_temp_rise": {"ca": "La temperatura pujarà {value} °C", "es": "La temperatura subirá {value} °C", "en": "Temperature will rise by {value} °C"},
+    "reason_temp_drop": {"ca": "La temperatura baixarà {value} °C", "es": "La temperatura bajará {value} °C", "en": "Temperature will drop by {value} °C"},
+    "reason_humidity": {"ca": "Humitat alta prevista ({value} %)", "es": "Humedad alta prevista ({value} %)", "en": "High humidity forecast ({value}%)"},
+    "reason_pressure": {"ca": "La pressió atmosfèrica canviarà {value} hPa", "es": "La presión atmosférica cambiará {value} hPa", "en": "Air pressure will change by {value} hPa"},
+    "reason_daylight": {"ca": "Hores de llum diferents de l'habitual ({value} h)", "es": "Horas de luz distintas de lo habitual ({value} h)", "en": "Daylight hours different from usual ({value} h)"},
 
     # Home: history
     "history_title": {"ca": "El teu històric", "es": "Tu historial", "en": "Your history"},
@@ -192,6 +240,72 @@ STRINGS = {
         "ca": "Encara no hi ha dades. Quan registris com et trobes cada dia, aquí veuràs com evoluciones.",
         "es": "Todavía no hay datos. Cuando registres cómo te encuentras cada día, aquí verás cómo evolucionas.",
         "en": "No data yet. Once you log how you feel each day, you'll see how you're doing here.",
+    },
+
+    # Hidden cost calculator
+    "costs_title": {"ca": "Cost ocult", "es": "Coste oculto", "en": "Hidden cost"},
+    "costs_intro": {
+        "ca": "Les despeses que pagues mentre esperes que et resolguin l'ajut públic.",
+        "es": "Los gastos que pagas mientras esperas a que te resuelvan la ayuda pública.",
+        "en": "The expenses you pay while you wait for your public support to be approved.",
+    },
+    "costs_open": {"ca": "Obre la calculadora", "es": "Abrir la calculadora", "en": "Open the calculator"},
+    "aid_title": {"ca": "La teva sol·licitud d'ajut", "es": "Tu solicitud de ayuda", "en": "Your support application"},
+    "aid_applied": {"ca": "Data de sol·licitud", "es": "Fecha de solicitud", "en": "Application date"},
+    "aid_resolved": {"ca": "Data de resolució", "es": "Fecha de resolución", "en": "Decision date"},
+    "aid_resolved_hint": {
+        "ca": "Deixa-ho en blanc si encara esperes la resposta.",
+        "es": "Déjalo en blanco si todavía esperas la respuesta.",
+        "en": "Leave it empty if you're still waiting.",
+    },
+    "aid_save": {"ca": "Desa les dates", "es": "Guardar las fechas", "en": "Save dates"},
+    "aid_missing": {
+        "ca": "Indica quan vas demanar l'ajut i calcularem quant t'ha costat l'espera.",
+        "es": "Indica cuándo pediste la ayuda y calcularemos cuánto te ha costado la espera.",
+        "en": "Tell us when you applied and we'll work out what the wait has cost you.",
+    },
+    "result_total": {"ca": "Cost abans de rebre l'ajut", "es": "Coste antes de recibir la ayuda", "en": "Cost before receiving support"},
+    "result_days": {"ca": "Dies d'espera", "es": "Días de espera", "en": "Days waiting"},
+    "result_waiting": {
+        "ca": "Encara esperes la resposta: comptem fins avui.",
+        "es": "Todavía esperas la respuesta: contamos hasta hoy.",
+        "en": "You're still waiting for an answer, so we count up to today.",
+    },
+    "by_category": {"ca": "Per tipus de despesa", "es": "Por tipo de gasto", "en": "By type of expense"},
+    "expense_add_title": {"ca": "Afegeix una despesa", "es": "Añade un gasto", "en": "Add an expense"},
+    "expense_category": {"ca": "Tipus", "es": "Tipo", "en": "Type"},
+    "expense_amount": {"ca": "Import (€)", "es": "Importe (€)", "en": "Amount (€)"},
+    "col_amount": {"ca": "Import", "es": "Importe", "en": "Amount"},
+    "expense_add": {"ca": "Afegeix", "es": "Añadir", "en": "Add"},
+    "expenses_title": {"ca": "Les teves despeses", "es": "Tus gastos", "en": "Your expenses"},
+    "expenses_empty": {"ca": "Encara no has afegit cap despesa.", "es": "Todavía no has añadido ningún gasto.", "en": "You haven't added any expenses yet."},
+    "delete": {"ca": "Esborra", "es": "Borrar", "en": "Delete"},
+    "delete_expense_label": {
+        "ca": "Esborra la despesa de {amount} del {date}",
+        "es": "Borrar el gasto de {amount} del {date}",
+        "en": "Delete the {amount} expense from {date}",
+    },
+    "choose": {"ca": "Tria una opció", "es": "Elige una opción", "en": "Choose an option"},
+    "cat_terapia": {"ca": "Teràpia", "es": "Terapia", "en": "Therapy"},
+    "cat_medicacio": {"ca": "Medicació", "es": "Medicación", "en": "Medication"},
+    "cat_desplacament": {"ca": "Desplaçaments", "es": "Desplazamientos", "en": "Travel"},
+    "cat_adaptacio": {"ca": "Adaptació de la llar", "es": "Adaptación del hogar", "en": "Home adaptations"},
+    "cat_cures": {"ca": "Cures i assistència", "es": "Cuidados y asistencia", "en": "Care and assistance"},
+    "cat_altres": {"ca": "Altres", "es": "Otros", "en": "Other"},
+    "flash_expense_added": {"ca": "Despesa afegida.", "es": "Gasto añadido.", "en": "Expense added."},
+    "flash_expense_deleted": {"ca": "Despesa esborrada.", "es": "Gasto borrado.", "en": "Expense deleted."},
+    "flash_aid_saved": {"ca": "Dates desades.", "es": "Fechas guardadas.", "en": "Dates saved."},
+    "err_choose": {"ca": "Tria una opció.", "es": "Elige una opción.", "en": "Choose an option."},
+    "err_amount": {
+        "ca": "Escriu un import més gran que 0, per exemple 25,50.",
+        "es": "Escribe un importe mayor que 0, por ejemplo 25,50.",
+        "en": "Enter an amount greater than 0, for example 25.50.",
+    },
+    "err_date_not_future": {"ca": "La data no pot ser futura.", "es": "La fecha no puede ser futura.", "en": "The date can't be in the future."},
+    "err_resolved_before": {
+        "ca": "La resolució no pot ser anterior a la sol·licitud.",
+        "es": "La resolución no puede ser anterior a la solicitud.",
+        "en": "The decision date can't be before the application date.",
     },
 
     # Profile: view and edit
@@ -257,7 +371,6 @@ STRINGS = {
         "en": "Your date of birth can't be in the future.",
     },
     "err_date_old": {"ca": "Revisa l'any de naixement.", "es": "Revisa el año de nacimiento.", "en": "Check the year of birth."},
-    "err_sex_required": {"ca": "Tria una opció.", "es": "Elige una opción.", "en": "Choose an option."},
 }
 
 
@@ -271,6 +384,14 @@ def format_number(value):
     """6.5 -> "6,5" in Catalan and Spanish, "6.5" in English. Whole numbers have no decimals."""
     text = f"{value:.1f}".removesuffix(".0")
     return text if current_language() == "en" else text.replace(".", ",")
+
+
+def format_money(amount):
+    """1234.5 -> "1.234,50 €" in Catalan and Spanish, "€1,234.50" in English."""
+    text = f"{amount:,.2f}"
+    if current_language() == "en":
+        return f"€{text}"
+    return text.replace(",", " ").replace(".", ",").replace(" ", ".") + " €"
 
 
 def t(key, **values):
