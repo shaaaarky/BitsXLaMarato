@@ -5,7 +5,7 @@
 from .translations import format_number
 
 WIDTH, HEIGHT = 1000, 300  # SVG coordinates (the SVG stretches to fit the card)
-Y_TICKS = (0, 2, 4, 6, 8, 10)
+Y_TICKS = (0, 20, 40, 60, 80, 100)
 SERIES = ("felt", "predicted")
 
 
@@ -14,7 +14,7 @@ def _x(index, count):
 
 
 def _y(score):
-    return (1 - score / 10) * HEIGHT
+    return (1 - score / 100) * HEIGHT
 
 
 def history_chart(history):

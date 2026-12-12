@@ -12,7 +12,7 @@ from .handle_costs import (
 from .handle_login import check_login, create_user, get_user
 from .handle_profile import SEXES, get_profile, save_profile, validate_profile
 from .handle_status import (
-    FACTORS, HISTORY_DAYS, get_checkin, get_history, get_prediction, save_checkin, summarize,
+    HISTORY_DAYS, QUESTIONS, get_checkin, get_history, get_prediction, save_checkin, summarize,
     validate_checkin,
 )
 from .risk import nivell_de_risc
@@ -88,30 +88,17 @@ def set_language(lang):
     return response
 
 
-# ---- Home: landing page, or the check-in, tomorrow's forecast and the history ----
+# ---- Home: landing page, or the check-in button, tomorrow's forecast and the history ----
 
-@bp.route("/", methods=["GET", "POST"])
+@bp.route("/")
 def index():
     if "user_id" not in session:
-        if request.method == "POST":
-            return redirect(url_for("main.login"))
         return render_template("landing.html")
     user_id = session["user_id"]
     profile = get_profile(user_id)
     if profile is None:  # created the account but never filled in their details
         return redirect(url_for("main.edit_profile"))
 
-    checkin_errors = {}
-    if request.method == "POST":  # "Com et trobes avui?"
-        data, checkin_errors = validate_checkin(request.form)
-        if not checkin_errors:
-            save_checkin(user_id, date.today(), data)
-            update_tomorrow(user_id)  # new answers, new forecast
-            flash(t("flash_checkin_saved"), "success")
-            return redirect(url_for("main.index"))
-        flash(t("flash_checkin_invalid"))
-
-    today_checkin = get_checkin(user_id, date.today())
     tomorrow = date.today() + timedelta(days=1)
     prediction = get_prediction(user_id, tomorrow)
     forecast_status = "ok"
@@ -123,10 +110,7 @@ def index():
     return render_template(
         "index.html",
         profile=profile,
-        checkin=today_checkin,
-        checkin_values=request.form if checkin_errors else (today_checkin or {}),
-        checkin_errors=checkin_errors,
-        factors=FACTORS,
+        checkin=get_checkin(user_id, date.today()),
         tomorrow=tomorrow,
         prediction=prediction,
         status=STATUS[nivell_de_risc(prediction["risk"])] if prediction else None,
@@ -137,6 +121,34 @@ def index():
         chart=history_chart(history),
         cost=hidden_cost(get_expenses(user_id), get_aid(user_id)),
     )
+
+
+# ---- Daily check-in: one question at a time, with a slider from 1 to 100 ----
+
+@bp.route("/registre", methods=["GET", "POST"])
+@login_required
+def checkin():
+    user_id = session["user_id"]
+    errors = {}
+    if request.method == "POST":
+        data, errors = validate_checkin(request.form)
+        if not errors:
+            save_checkin(user_id, date.today(), data)
+            update_tomorrow(user_id)  # new answers, new forecast
+            flash(t("flash_checkin_saved"), "success")
+            return redirect(url_for("main.index"))
+        flash(t("flash_checkin_invalid"))
+        values = request.form
+    else:
+        values = get_checkin(user_id, date.today()) or {}  # changing today's answers
+
+    # Each slider starts on today's answer, or in the middle
+    questions = []
+    for name in QUESTIONS:
+        value = values.get(name)
+        value = int(value) if str(value).isdigit() and 1 <= int(value) <= 100 else 50
+        questions.append({"name": name, "value": value, "kind": "quality" if name in ("score", "sleep") else "amount"})
+    return render_template("checkin.html", questions=questions, errors=errors)
 
 
 # ---- Hidden cost calculator ----

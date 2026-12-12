@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t("today_title") }} · Demà, millor{% endblock %}
+
+{% block body %}
+{# One question at a time (static/js/checkin.js). Without JavaScript, all of them show in a column. #}
+<main class="auth checkin-page">
+  <form method="post" class="card stepper" novalidate data-stepper
+        data-step-text="{{ t('step_count', n='{n}', total=questions | length) }}">
+    <div class="stepper-progress" hidden data-progress>
+      <p class="stepper-count" aria-live="polite" data-count></p>
+      <div class="progress-bar" aria-hidden="true"><span data-progress-fill></span></div>
+    </div>
+
+    {% include "_flashes.html" %}
+
+    {% for q in questions %}
+      {% set words = [] %}
+      {% for i in range(1, 6) %}{% set _ = words.append(t("band_" ~ q.kind ~ "_" ~ i)) %}{% endfor %}
+      <fieldset class="step" data-step data-words="{{ words | tojson | forceescape }}">
+        <legend class="step-question">{{ t("q_" ~ q.name) }}</legend>
+
+        <output class="slider-reading" for="{{ q.name }}" aria-hidden="true">
+          <span class="slider-word" data-word>{{ words[(q.value - 1) // 20] }}</span>
+          <span class="slider-number" data-number>{{ q.value }}</span>
+        </output>
+
+        <input class="slider" type="range" id="{{ q.name }}" name="{{ q.name }}"
+               min="1" max="100" step="1" value="{{ q.value }}"
+               aria-valuetext="{{ q.value }}, {{ words[(q.value - 1) // 20] }}"
+               aria-describedby="{{ q.name }}-ends{{ ' ' ~ q.name ~ '-error' if errors[q.name] }}"
+               style="--fill: {{ ((q.value - 1) / 99 * 100) | round(1) }}%">
+        <p class="slider-ends" id="{{ q.name }}-ends">
+          <span>{{ t("today_low") if q.name == "score" else t("q_" ~ q.name ~ "_low") }}</span>
+          <span>{{ t("today_high") if q.name == "score" else t("q_" ~ q.name ~ "_high") }}</span>
+        </p>
+        {% if loop.first %}<p class="hint slider-hint">{{ t("slider_hint") }}</p>{% endif %}
+        {% if errors[q.name] %}<p class="field-error" id="{{ q.name }}-error">{{ errors[q.name] }}</p>{% endif %}
+      </fieldset>
+    {% endfor %}
+
+    <div class="stepper-actions">
+      <button class="button button-quiet" type="button" hidden data-back>{{ t("back") }}</button>
+      <button class="button button-primary" type="button" hidden data-next>{{ t("next") }}</button>
+      <button class="button button-primary" type="submit" data-submit>{{ t("today_save") }}</button>
+    </div>
+    <p class="stepper-cancel"><a href="{{ url_for('main.index') }}">{{ t("cancel") }}</a></p>
+  </form>
+</main>
+{% endblock %}

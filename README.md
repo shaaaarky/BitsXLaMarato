@@ -57,9 +57,9 @@ Els fitxers `handle_*.py` llegeixen i escriuen a la base de dades. `risk.py`, `w
 
 ## Com funciona la previsió
 
-1. Cada dia l'usuari respon el registre: com es troba (de 0 a 10) i fatiga, son, estrès, activitat i impacte dels símptomes (d'1 a 5).
+1. Cada dia l'usuari respon el registre, una pregunta cada vegada amb un control lliscant de l'1 al 100: com es troba, i fatiga, son, estrès, activitat i impacte dels símptomes. Aquestes cinc últimes es passen a l'escala d'1 a 5 del model.
 2. Quan desa el registre, `forecast.py` agafa els últims 5 dies, hi afegeix el temps d'aquells dies i la previsió de demà (temperatura màxima, humitat, pressió i hores de llum, d'Open-Meteo) i crida `prediu_dema()` de `risk.py`.
-3. El model dona un risc de 0 a 100 i els motius. Per comparar-lo amb com es troba l'usuari, es converteix a l'escala de 0 a 10: `10 - risc / 10`.
+3. El model dona un risc de 0 a 100 i els motius. Per comparar-lo amb com es troba l'usuari, es gira: `100 - risc`.
 
 Calen 5 dies de registre (dels últims 14) per fer la primera previsió. De moment la ubicació és sempre Barcelona (`weather.py`).
 

@@ -15,8 +15,13 @@ STATUS = {"baix": "good", "moderat": "fair", "alt": "hard"}  # model level -> ho
 
 def wellbeing_from_risk(risk):
     """The model gives a risk from 0 to 100 (higher = harder day). The app compares the forecast
-    with how the patient felt (0-10, higher = better), so we flip it: risk 0 -> 10, risk 100 -> 0."""
-    return round(10 - risk / 10, 1)
+    with how the patient felt (higher = better), so we flip it: risk 0 -> 100, risk 100 -> 0."""
+    return round(100 - risk, 1)
+
+
+def to_model_scale(answer):
+    """The check-in sliders go from 1 to 100; the model (risk.py) works on 1 to 5."""
+    return 1 + (answer - 1) * 4 / 99
 
 
 def predict_day(user_id, day, weather):
@@ -29,8 +34,9 @@ def predict_day(user_id, day, weather):
 
     last_days = [
         DiaHistoric(
-            fatigue=c["fatigue"], sleep=c["sleep"], stress=c["stress"],
-            activity=c["activity"], impact=c["impact"],
+            fatigue=to_model_scale(c["fatigue"]), sleep=to_model_scale(c["sleep"]),
+            stress=to_model_scale(c["stress"]), activity=to_model_scale(c["activity"]),
+            impact=to_model_scale(c["impact"]),
             tmax=weather[c["date"]]["tmax"],
             pressure=weather[c["date"]]["pressure"],
             daylight=weather[c["date"]]["daylight"],

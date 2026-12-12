@@ -38,15 +38,15 @@ def demo_data_command(email):
     for days_ago in range(DAYS - 1, -1, -1):
         if rng.random() < 0.1:
             continue  # some days the patient forgets to fill it in
-        # A made-up "how good is the day" that goes up and down over the weeks
-        mood = 5.8 + 2.6 * math.sin(days_ago / 4.5) + rng.uniform(-0.8, 0.8)
+        # A made-up "how good is the day" (1-100) that goes up and down over the weeks
+        mood = 58 + 26 * math.sin(days_ago / 4.5) + rng.uniform(-8, 8)
         save_checkin(user_id, today - timedelta(days=days_ago), {
-            "score": _clamp(mood, 0, 10),
-            "fatigue": _clamp(5.5 - mood / 2 + rng.uniform(-0.7, 0.7), 1, 5),
-            "sleep": _clamp(mood / 2 + rng.uniform(-0.7, 0.7), 1, 5),
-            "stress": _clamp(4.5 - mood / 2.5 + rng.uniform(-0.7, 0.7), 1, 5),
-            "activity": rng.choice([2, 2, 3, 3, 3, 4, 5]),
-            "impact": _clamp(5.5 - mood / 2 + rng.uniform(-0.7, 0.7), 1, 5),
+            "score": _clamp(mood, 1, 100),
+            "fatigue": _clamp(112 - mood + rng.uniform(-15, 15), 1, 100),
+            "sleep": _clamp(mood + rng.uniform(-15, 15), 1, 100),
+            "stress": _clamp(95 - mood * 0.8 + rng.uniform(-15, 15), 1, 100),
+            "activity": _clamp(rng.uniform(25, 85), 1, 100),
+            "impact": _clamp(112 - mood + rng.uniform(-15, 15), 1, 100),
         })
     click.echo(f"Made-up check-ins added for {email}.")
 

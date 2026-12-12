@@ -100,11 +100,11 @@ STRINGS = {
     # Home (logged in)
     "hello": {"ca": "Hola, {name}!", "es": "¡Hola, {name}!", "en": "Hi, {name}!"},
     "scale_hint": {
-        "ca": "Escala de 0 (molt malament) a 10 (molt bé).",
-        "es": "Escala de 0 (muy mal) a 10 (muy bien).",
-        "en": "Scale from 0 (very bad) to 10 (very good).",
+        "ca": "Escala de 0 (molt malament) a 100 (molt bé).",
+        "es": "Escala de 0 (muy mal) a 100 (muy bien).",
+        "en": "Scale from 0 (very bad) to 100 (very good).",
     },
-    "out_of_10": {"ca": "de 10", "es": "de 10", "en": "out of 10"},
+    "out_of_100": {"ca": "de 100", "es": "de 100", "en": "out of 100"},
     "points_unit": {"ca": "punts", "es": "puntos", "en": "points"},
 
     # Home: how do you feel today
@@ -137,12 +137,31 @@ STRINGS = {
     "today_low": {"ca": "Molt malament", "es": "Muy mal", "en": "Very bad"},
     "today_high": {"ca": "Molt bé", "es": "Muy bien", "en": "Very good"},
     "today_save": {"ca": "Desa", "es": "Guardar", "en": "Save"},
-    "today_update": {"ca": "Actualitza", "es": "Actualizar", "en": "Update"},
-    "today_saved_value": {
-        "ca": "Avui has dit que et trobes un {score} de 10. Ho pots canviar si cal.",
-        "es": "Hoy has dicho que te encuentras un {score} de 10. Puedes cambiarlo si hace falta.",
-        "en": "Today you said you feel {score} out of 10. You can change it if you need to.",
+    "checkin_start": {"ca": "Comença", "es": "Empezar", "en": "Start"},
+    "checkin_change": {"ca": "Canvia les respostes", "es": "Cambiar las respuestas", "en": "Change your answers"},
+    "checkin_done": {
+        "ca": "Ja has fet el registre d'avui: et trobes un {score} de 100.",
+        "es": "Ya has hecho el registro de hoy: te encuentras un {score} de 100.",
+        "en": "You've done today's check-in: you feel {score} out of 100.",
     },
+    "step_count": {"ca": "Pregunta {n} de {total}", "es": "Pregunta {n} de {total}", "en": "Question {n} of {total}"},
+    "next": {"ca": "Següent", "es": "Siguiente", "en": "Next"},
+    "back": {"ca": "Enrere", "es": "Atrás", "en": "Back"},
+    "slider_hint": {
+        "ca": "Arrossega el cercle o fes servir les fletxes del teclat.",
+        "es": "Arrastra el círculo o usa las flechas del teclado.",
+        "en": "Drag the circle or use the arrow keys.",
+    },
+    "band_quality_1": {"ca": "Molt malament", "es": "Muy mal", "en": "Very bad"},
+    "band_quality_2": {"ca": "Malament", "es": "Mal", "en": "Bad"},
+    "band_quality_3": {"ca": "Regular", "es": "Regular", "en": "So-so"},
+    "band_quality_4": {"ca": "Bé", "es": "Bien", "en": "Good"},
+    "band_quality_5": {"ca": "Molt bé", "es": "Muy bien", "en": "Very good"},
+    "band_amount_1": {"ca": "Gens", "es": "Nada", "en": "None"},
+    "band_amount_2": {"ca": "Poc", "es": "Poco", "en": "A little"},
+    "band_amount_3": {"ca": "Ni poc ni molt", "es": "Ni poco ni mucho", "en": "Some"},
+    "band_amount_4": {"ca": "Bastant", "es": "Bastante", "en": "Quite a lot"},
+    "band_amount_5": {"ca": "Molt", "es": "Mucho", "en": "A lot"},
     "flash_checkin_saved": {
         "ca": "Gràcies! Hem desat com et trobes avui.",
         "es": "¡Gracias! Hemos guardado cómo te encuentras hoy.",

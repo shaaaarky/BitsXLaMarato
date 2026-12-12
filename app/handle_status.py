@@ -1,5 +1,5 @@
 # This program handles how the patient is doing day by day:
-#   - checkins: what they answer in "Com et trobes avui?" (overall 0-10 + five 1-5 questions)
+#   - checkins: what they answer in "Com et trobes avui?" (six sliders from 1 to 100)
 #   - predictions: what the forecasting model (forecast.py + risk.py) expects for each day
 # The home page uses it for the check-in form, "Estat de demà" and the history chart.
 
@@ -11,15 +11,16 @@ from .db import get_db
 from .translations import t
 
 HISTORY_DAYS = 30
-FACTORS = ("fatigue", "sleep", "stress", "activity", "impact")  # the 1-5 questions
+FACTORS = ("fatigue", "sleep", "stress", "activity", "impact")  # what the forecasting model uses
+QUESTIONS = ("score",) + FACTORS  # in the order the check-in asks them
 
 
 def validate_checkin(form):
-    """Returns (data, errors): {"score": 0-10, "fatigue": 1-5, ...} and field -> message."""
+    """Returns (data, errors): {"score": 1-100, "fatigue": 1-100, ...} and field -> message."""
     data, errors = {}, {}
-    for name, lowest, highest in [("score", 0, 10)] + [(name, 1, 5) for name in FACTORS]:
+    for name in QUESTIONS:
         value = form.get(name, "")
-        if value.isdigit() and lowest <= int(value) <= highest:
+        if value.isdigit() and 1 <= int(value) <= 100:
             data[name] = int(value)
         else:
             errors[name] = t("err_choose")
@@ -51,7 +52,7 @@ def get_checkin(user_id, day):
 
 
 def get_recent_checkins(user_id, before, days=14):
-    """Complete check-ins (all five 1-5 answers) in the `days` days before `before`, oldest first.
+    """Complete check-ins (all five model answers) in the `days` days before `before`, oldest first.
     Each one has its date as a date object."""
     with get_db() as conn:
         rows = conn.execute(
@@ -67,7 +68,7 @@ def get_recent_checkins(user_id, before, days=14):
 
 
 def save_prediction(user_id, day, score, risk=None, details=None):
-    """Saves how we think the user will feel on `day`: score 0-10, the model's risk 0-100 and
+    """Saves how we think the user will feel on `day`: score 0-100, the model's risk 0-100 and
     `details` (its reasons and the weather it used), stored as JSON."""
     with get_db() as conn:
         conn.execute(
@@ -92,7 +93,7 @@ def get_prediction(user_id, day):
     return {
         "score": row["score"],
         # Older rows have no risk: work it out from the score (the inverse of forecast.py)
-        "risk": row["risk"] if row["risk"] is not None else (10 - row["score"]) * 10,
+        "risk": row["risk"] if row["risk"] is not None else 100 - row["score"],
         "details": json.loads(row["details"]) if row["details"] else {},
     }
 

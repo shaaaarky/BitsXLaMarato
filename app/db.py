@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "data" / "main.db"
+SCHEMA_VERSION = 2  # 2: check-in answers and forecasts on a 1-100 scale (they were 0-10 and 1-5)
 
 @contextmanager
 def get_db():
@@ -39,41 +40,10 @@ def init_db():
                 sexe           TEXT NOT NULL CHECK (sexe IN ('dona', 'home', 'altre', 'no_ho_dic'))
             )
         """)
-        # The daily check-in: how the patient felt overall (0 = very bad, 10 = very good)
-        # and the five things the forecasting model uses (1 to 5)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS checkins (
-                user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                date     TEXT NOT NULL,  -- YYYY-MM-DD
-                score    INTEGER NOT NULL CHECK (score BETWEEN 0 AND 10),
-                fatigue  INTEGER CHECK (fatigue BETWEEN 1 AND 5),
-                sleep    INTEGER CHECK (sleep BETWEEN 1 AND 5),     -- 1 = very badly, 5 = very well
-                stress   INTEGER CHECK (stress BETWEEN 1 AND 5),
-                activity INTEGER CHECK (activity BETWEEN 1 AND 5),
-                impact   INTEGER CHECK (impact BETWEEN 1 AND 5),    -- how much symptoms affected the day
-                PRIMARY KEY (user_id, date)
-            )
-        """)
-        add_missing_columns(conn, "checkins", {
-            name: f"INTEGER CHECK ({name} BETWEEN 1 AND 5)"
-            for name in ("fatigue", "sleep", "stress", "activity", "impact")
-        })
-        # The forecast for each day: how we think they'll feel (0-10, to compare with the
-        # check-in), the model's risk (0-100) and its reasons and weather, as JSON
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS predictions (
-                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                date    TEXT NOT NULL,  -- YYYY-MM-DD
-                score   REAL NOT NULL CHECK (score BETWEEN 0 AND 10),
-                risk    REAL CHECK (risk BETWEEN 0 AND 100),
-                details TEXT,
-                PRIMARY KEY (user_id, date)
-            )
-        """)
-        add_missing_columns(conn, "predictions", {
-            "risk": "REAL CHECK (risk BETWEEN 0 AND 100)",
-            "details": "TEXT",
-        })
+        # Databases made before the check-in used sliders have answers on 0-10 and 1-5
+        if conn.execute("PRAGMA user_version").fetchone()[0] < SCHEMA_VERSION and table_exists(conn, "checkins"):
+            convert_to_100_scale(conn)
+        create_daily_tables(conn)
         # Hidden cost calculator: expenses paid while waiting for public support...
         conn.execute("""
             CREATE TABLE IF NOT EXISTS expenses (
@@ -92,11 +62,73 @@ def init_db():
                 resolved_on TEXT            -- YYYY-MM-DD
             )
         """)
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
 
-def add_missing_columns(conn, table, columns):
-    """Adds columns that were created after the table (CREATE TABLE IF NOT EXISTS doesn't)."""
-    existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
-    for name, definition in columns.items():
-        if name not in existing:
-            conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+def create_daily_tables(conn):
+    # The daily check-in: six answers from 1 to 100 (the sliders). "score" is how the patient
+    # felt overall (1 = very bad, 100 = very good); the other five feed the forecasting model.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS checkins (
+            user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            date     TEXT NOT NULL,  -- YYYY-MM-DD
+            score    INTEGER NOT NULL CHECK (score BETWEEN 1 AND 100),
+            fatigue  INTEGER CHECK (fatigue BETWEEN 1 AND 100),
+            sleep    INTEGER CHECK (sleep BETWEEN 1 AND 100),     -- 1 = very badly, 100 = very well
+            stress   INTEGER CHECK (stress BETWEEN 1 AND 100),
+            activity INTEGER CHECK (activity BETWEEN 1 AND 100),
+            impact   INTEGER CHECK (impact BETWEEN 1 AND 100),    -- how much symptoms affected the day
+            PRIMARY KEY (user_id, date)
+        )
+    """)
+    # The forecast for each day: how we think they'll feel (0-100, to compare with the
+    # check-in), the model's risk (0-100) and its reasons and weather, as JSON
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS predictions (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            date    TEXT NOT NULL,  -- YYYY-MM-DD
+            score   REAL NOT NULL CHECK (score BETWEEN 0 AND 100),
+            risk    REAL CHECK (risk BETWEEN 0 AND 100),
+            details TEXT,
+            PRIMARY KEY (user_id, date)
+        )
+    """)
+
+
+def table_exists(conn, table):
+    return conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
+    ).fetchone() is not None
+
+
+def convert_to_100_scale(conn):
+    """Rebuilds checkins and predictions with the 1-100 scale, converting what was there:
+    overall score and forecasts 0-10 -> x10, the five 1-5 answers -> 1-100."""
+    def columns(table):
+        return {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+
+    conn.execute("ALTER TABLE checkins RENAME TO old_checkins")
+    if table_exists(conn, "predictions"):
+        conn.execute("ALTER TABLE predictions RENAME TO old_predictions")
+    create_daily_tables(conn)
+
+    old = columns("old_checkins")
+    factors = [
+        f"ROUND(1 + ({name} - 1) * 99.0 / 4)" if name in old else "NULL"
+        for name in ("fatigue", "sleep", "stress", "activity", "impact")
+    ]
+    conn.execute(f"""
+        INSERT INTO checkins (user_id, date, score, fatigue, sleep, stress, activity, impact)
+        SELECT user_id, date, MAX(1, score * 10), {", ".join(factors)} FROM old_checkins
+    """)
+    conn.execute("DROP TABLE old_checkins")
+
+    if table_exists(conn, "old_predictions"):
+        old = columns("old_predictions")
+        risk = "risk" if "risk" in old else "NULL"
+        details = "details" if "details" in old else "NULL"
+        conn.execute(f"""
+            INSERT INTO predictions (user_id, date, score, risk, details)
+            SELECT user_id, date, score * 10, {risk}, {details} FROM old_predictions
+        """)
+        conn.execute("DROP TABLE old_predictions")

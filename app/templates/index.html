@@ -1,23 +1,5 @@
 {% extends "base.html" %}
 
-{# One check-in question: a row of numbered boxes with the meaning of both ends #}
-{% macro question(name, first, last, low, high) %}
-  <fieldset class="question" {% if checkin_errors[name] %}aria-describedby="{{ name }}-error"{% endif %}>
-    <legend>{{ t("q_" ~ name) }}</legend>
-    <div class="scale{{ ' scale-5' if last - first == 4 }}">
-      {% for n in range(first, last + 1) %}
-        <label class="scale-option">
-          <input type="radio" name="{{ name }}" value="{{ n }}" required
-                 {% if checkin_values.get(name) | string == n | string %}checked{% endif %}>
-          <span>{{ n }}</span>
-        </label>
-      {% endfor %}
-    </div>
-    <div class="scale-ends" aria-hidden="true"><span>{{ low }}</span><span>{{ high }}</span></div>
-    {% if checkin_errors[name] %}<p class="field-error" id="{{ name }}-error">{{ checkin_errors[name] }}</p>{% endif %}
-  </fieldset>
-{% endmacro %}
-
 {% block body %}
 <main class="container dashboard">
   {% include "_flashes.html" %}
@@ -25,23 +7,15 @@
 
   <section class="dashboard-section today" aria-labelledby="today-title">
     <h2 id="today-title">{{ t("today_title") }}</h2>
-    <form method="post" action="{{ url_for('main.index') }}" class="panel checkin-form" novalidate>
-      <p class="checkin-intro">{{ t("today_intro") }}</p>
-      {{ question("score", 0, 10, t("today_low"), t("today_high")) }}
-      <div class="question-grid">
-        {% for name in factors %}
-          {{ question(name, 1, 5, t("q_" ~ name ~ "_low"), t("q_" ~ name ~ "_high")) }}
-        {% endfor %}
-      </div>
-      <div class="checkin-actions">
-        <button class="button button-primary" type="submit">
-          {{ t("today_update") if checkin else t("today_save") }}
-        </button>
-        {% if checkin %}
-          <p class="hint">{{ t("today_saved_value", score=checkin.score) }}</p>
-        {% endif %}
-      </div>
-    </form>
+    <div class="panel checkin-cta">
+      {% if checkin %}
+        <p>{{ t("checkin_done", score=checkin.score) }}</p>
+        <a class="button button-secondary" href="{{ url_for('main.checkin') }}">{{ t("checkin_change") }}</a>
+      {% else %}
+        <p>{{ t("today_intro") }}</p>
+        <a class="button button-primary button-large" href="{{ url_for('main.checkin') }}">{{ t("checkin_start") }}</a>
+      {% endif %}
+    </div>
   </section>
 
   <div class="dashboard-grid">
@@ -52,7 +26,7 @@
           <p class="panel-date">{{ t("tomorrow_date", date=tomorrow | date_dmy) }}</p>
           {% if prediction %}
             <p class="tomorrow-label">{{ t("tomorrow_label") }}</p>
-            <p class="hero-figure">{{ prediction.score | num }} <span>{{ t("out_of_10") }}</span></p>
+            <p class="hero-figure">{{ prediction.score | round | int }} <span>{{ t("out_of_100") }}</span></p>
             <p class="status status-{{ status }}">
               {% if status == "good" %}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
@@ -119,7 +93,7 @@
             {% if summary.average is not none %}
               <div class="stat">
                 <dt>{{ t("stat_average") }}</dt>
-                <dd>{{ summary.average | num }} <span>{{ t("out_of_10") }}</span></dd>
+                <dd>{{ summary.average | round | int }} <span>{{ t("out_of_100") }}</span></dd>
               </div>
             {% endif %}
             {% if summary.gap is not none %}
