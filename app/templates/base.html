@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="{{ g.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Demà, millor{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <script src="{{ url_for('static', filename='js/menu.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/chart.js') }}" defer></script>
+</head>
+<body>
+  <header class="banner">
+    <div class="container banner-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">Demà, millor</a>
+
+      {# Dropdowns: they work without JavaScript; menu.js closes them on outside click / Escape #}
+      <div class="banner-actions">
+        <details class="dropdown" data-menu>
+          <summary class="dropdown-button lang-button">
+            <img class="flag" src="{{ url_for('static', filename='img/flags/' ~ g.lang ~ '.svg') }}" alt="" width="24" height="16">
+            <span aria-hidden="true">{{ g.lang | upper }}</span>
+            <span class="visually-hidden">{{ t("language") }}: {{ languages[g.lang] }}</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <nav class="dropdown-panel" aria-label="{{ t('language') }}">
+            {% for code, name in languages.items() %}
+              <a class="dropdown-item" href="{{ url_for('main.set_language', lang=code, next=request.path) }}"
+                 lang="{{ code }}" hreflang="{{ code }}" {% if code == g.lang %}aria-current="true"{% endif %}>
+                <img class="flag" src="{{ url_for('static', filename='img/flags/' ~ code ~ '.svg') }}" alt="" width="24" height="16">
+                {{ name }}
+                {% if code == g.lang %}
+                  <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                {% endif %}
+              </a>
+            {% endfor %}
+          </nav>
+        </details>
+
+        {% if g.user %}
+          <details class="dropdown" data-menu>
+            <summary class="dropdown-button profile-button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+              </svg>
+              <span class="visually-hidden">{{ t("profile_menu") }}</span>
+            </summary>
+            <nav class="dropdown-panel" aria-label="{{ t('profile_menu') }}">
+              <p class="dropdown-user">{{ g.user.email }}</p>
+              <a class="dropdown-item" href="{{ url_for('main.profile') }}"
+                 {% if request.endpoint == "main.profile" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                {{ t("nav_profile") }}
+              </a>
+              <a class="dropdown-item" href="{{ url_for('main.edit_profile') }}"
+                 {% if request.endpoint == "main.edit_profile" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
+                {{ t("nav_edit_profile") }}
+              </a>
+              <form method="post" action="{{ url_for('main.logout') }}">
+                <button class="dropdown-item dropdown-logout" type="submit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                       stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>
+                  {{ t("logout") }}
+                </button>
+              </form>
+            </nav>
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {# Optional notice band under the banner. In a page:
+     {% block notice %}<div class="notice"><div class="container"><p>Text</p></div></div>{% endblock %} #}
+  {% block notice %}{% endblock %}
+
+  {% block body %}{% endblock %}
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>{{ t("footer") }}</p>
+    </div>
+  </footer>
+</body>
+</html>

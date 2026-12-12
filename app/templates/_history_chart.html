@@ -1,0 +1,55 @@
+{# History chart: built by charts_graphs.history_chart(); hover readout in static/js/chart.js #}
+<figure class="chart" data-chart
+        data-label-felt="{{ t('series_felt') }}" data-label-predicted="{{ t('series_predicted') }}">
+  <ul class="chart-legend">
+    <li><span class="legend-key legend-felt" aria-hidden="true"></span>{{ t("series_felt") }}</li>
+    <li><span class="legend-key legend-predicted" aria-hidden="true"></span>{{ t("series_predicted") }}</li>
+  </ul>
+
+  <div class="chart-body">
+    <div class="chart-yaxis" aria-hidden="true">
+      {% for label in chart.y_labels %}<span style="top: {{ label.top }}%">{{ label.text }}</span>{% endfor %}
+    </div>
+
+    <div class="chart-plot" tabindex="0" role="img" aria-label="{{ t('chart_label') }}">
+      <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" preserveAspectRatio="none" aria-hidden="true">
+        <g class="chart-grid">
+          {% for y in chart.grid %}<line x1="0" x2="{{ chart.width }}" y1="{{ y }}" y2="{{ y }}"/>{% endfor %}
+        </g>
+        {% for points in chart.lines.predicted %}<polyline class="chart-line line-predicted" points="{{ points }}"/>{% endfor %}
+        {% for points in chart.lines.felt %}<polyline class="chart-line line-felt" points="{{ points }}"/>{% endfor %}
+      </svg>
+      {% for dot in chart.dots %}
+        <span class="chart-dot dot-{{ dot.series }}" style="left: {{ dot.left }}%; top: {{ dot.top }}%" aria-hidden="true"></span>
+      {% endfor %}
+      <span class="chart-crosshair" hidden></span>
+      <span class="chart-dot dot-felt chart-hover-dot" data-hover="felt" hidden></span>
+      <span class="chart-dot dot-predicted chart-hover-dot" data-hover="predicted" hidden></span>
+      <div class="chart-tooltip" aria-live="polite" hidden></div>
+    </div>
+  </div>
+
+  <div class="chart-xaxis" aria-hidden="true">
+    {% for label in chart.x_labels %}
+      <span class="align-{{ label.align }}{{ ' minor' if label.minor }}" style="left: {{ label.left }}%">{{ label.text }}</span>
+    {% endfor %}
+  </div>
+
+  <script type="application/json" data-chart-days>{{ chart.days | tojson }}</script>
+
+  <details class="chart-table">
+    <summary>{{ t("chart_table") }}</summary>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">{{ t("col_date") }}</th><th scope="col">{{ t("series_felt") }}</th><th scope="col">{{ t("series_predicted") }}</th></tr>
+        </thead>
+        <tbody>
+          {% for day in chart.days | reverse if day.felt is not none or day.predicted is not none %}
+            <tr><th scope="row">{{ day.date }}</th><td>{{ day.felt or "—" }}</td><td>{{ day.predicted or "—" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

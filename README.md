@@ -2,10 +2,10 @@ Aquesta és la nostra implementació del repte "Demà millor" per la hackathon #
 
 ESTRUCTURA DEL PROJECTE (IDEA)
 /
-├── requirements.txt
-├── app/
-│   ├── __init__.py            # crea l'app Flask
-│   ├── routes.py              # GET mostra el formulari, POST mostra el resultat
+requirements.txt
+app/
+    __init__.py            # crea l'app Flask
+routes.py              # GET mostra el formulari, POST mostra el resultat
 │   ├── risk.py                # predict_risk(), amb el C++ si hi és i Python si no
 │   ├── costs.py               # compute_cost()
 │   ├── weather.py             # Open-Meteo (temps i geocodificació)
