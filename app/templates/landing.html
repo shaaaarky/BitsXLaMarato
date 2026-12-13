@@ -5,6 +5,7 @@
   <section class="hero">
     <div class="container hero-inner">
       <div class="hero-text">
+        {% include "_flashes.html" %}
         <p class="eyebrow">{{ t("landing_eyebrow") }}</p>
         <h1>{{ t("landing_title") }}</h1>
         <p class="lead">{{ t("landing_lead") }}</p>
@@ -37,7 +38,7 @@
 
   <section class="features" aria-labelledby="features-title">
     <div class="container">
-      <h2 id="features-title">{{ t("features_title") }}</h2>
+      <h2 id="features-title" class="visually-hidden">{{ t("features_title") }}</h2>
       <ul class="feature-grid">
         <li class="feature">
           <div class="feature-icon">

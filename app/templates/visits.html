@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "_back.html" import back_button with context %}
+
+{% block title %}{{ t("visits_title") }} · Demà, millor{% endblock %}
+{% block back %}{{ back_button(url_for('main.index')) }}{% endblock %}
+
+{# A field's error message, and the attributes that link it to its input #}
+{% macro invalid(errors, name) -%}
+  {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+{% macro error(errors, name) -%}
+  {% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% block body %}
+<main class="container">
+  {% include "_flashes.html" %}
+  <h1>{{ t("visits_title") }}</h1>
+  <p class="lead">{{ t("visits_intro") }}</p>
+
+  <div class="costs-grid">
+    <section aria-labelledby="add-title">
+      <h2 id="add-title">{{ t("visit_add_title") }}</h2>
+      <form method="post" class="panel form" novalidate>
+        <div class="field">
+          <label for="date">{{ t("col_date") }}</label>
+          <input id="date" name="date" type="date" required max="{{ today }}"
+                 value="{{ values.get('date', '') }}" {{ invalid(errors, "date") }}>
+          {{ error(errors, "date") }}
+        </div>
+        <div class="field">
+          <label for="kind">{{ t("visit_kind") }}</label>
+          <select id="kind" name="kind" required {{ invalid(errors, "kind") }}>
+            <button><selectedcontent></selectedcontent></button>
+            <option value="" disabled {{ 'selected' if not values.get('kind') }}>{{ t("choose") }}</option>
+            {% for kind in kinds %}
+              <option value="{{ kind }}" {{ 'selected' if values.get('kind') == kind }}>{{ t("visit_" ~ kind) }}</option>
+            {% endfor %}
+          </select>
+          {{ error(errors, "kind") }}
+        </div>
+        <div class="field">
+          <label for="notes">{{ t("visit_notes") }}</label>
+          <textarea id="notes" name="notes" rows="4" maxlength="1000"
+                    aria-describedby="notes-hint{{ ' notes-error' if errors.notes }}"
+                    {% if errors.notes %}aria-invalid="true"{% endif %}>{{ values.get('notes', '') }}</textarea>
+          <p class="hint" id="notes-hint">{{ t("visit_notes_hint") }}</p>
+          {{ error(errors, "notes") }}
+        </div>
+        <button class="button button-primary" type="submit">{{ t("visit_add") }}</button>
+      </form>
+    </section>
+
+    <div class="dashboard-column">
+    {# The month's calendar: days with a visit are marked and link to it in the list below #}
+    <section aria-labelledby="calendar-title">
+      <h2 id="calendar-title">{{ t("calendar_title") }}</h2>
+      <div class="panel">
+        {% set month_name = t("calendar_month", month=t("month_" ~ calendar.first.month), year=calendar.first.year) | capitalize %}
+        <div class="calendar-head">
+          <a class="button button-quiet icon-button" href="{{ url_for('main.visits', mes=calendar.prev) }}"
+             aria-label="{{ t('month_prev') }}" title="{{ t('month_prev') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
+          <p class="calendar-month" aria-live="polite">{{ month_name }}</p>
+          {% if calendar.next %}
+            <a class="button button-quiet icon-button" href="{{ url_for('main.visits', mes=calendar.next) }}"
+               aria-label="{{ t('month_next') }}" title="{{ t('month_next') }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          {% else %}
+            <span class="icon-button" aria-hidden="true"></span>
+          {% endif %}
+        </div>
+        <table class="calendar">
+          <caption class="visually-hidden">{{ t("calendar_title") }}: {{ month_name }}</caption>
+          <thead>
+            <tr>{% for n in range(1, 8) %}<th scope="col">{{ t("weekday_" ~ n) }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for week in calendar.weeks %}
+              <tr>
+                {% for day in week %}
+                  <td class="{{ 'is-other-month' if not day.in_month }}{{ ' is-today' if day.today }}">
+                    {% if day.visits and day.in_month %}
+                      {% set names = [] %}
+                      {% for visit in day.visits %}{% set _ = names.append(t("visit_" ~ visit.kind)) %}{% endfor %}
+                      {% set who = names | join(", ") %}
+                      <a class="calendar-visit" href="#visit-{{ day.visits[0].id }}" title="{{ who }}">
+                        {{ day.day }}<span class="visually-hidden">: {{ who }}</span>
+                      </a>
+                    {% else %}
+                      <span>{{ day.day }}</span>
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="calendar-legend"><span class="calendar-key" aria-hidden="true"></span>{{ t("calendar_legend") }}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="visits-list-title">
+      <h2 id="visits-list-title">{{ t("visits_list_title") }}</h2>
+      <div class="panel">
+        {% if visits %}
+          <ul class="visit-list">
+            {% for visit in visits %}
+              <li class="visit" id="visit-{{ visit.id }}">
+                <div class="visit-head">
+                  <p>
+                    <strong>{{ t("visit_" ~ visit.kind) }}</strong>
+                    <span class="cell-detail">{{ visit.date | date_dmy }}</span>
+                  </p>
+                  <form method="post" action="{{ url_for('main.remove_visit', visit_id=visit.id) }}">
+                    <button class="button button-quiet icon-button" type="submit"
+                            aria-label="{{ t('delete_visit_label', kind=t('visit_' ~ visit.kind), date=visit.date | date_dmy) }}"
+                            title="{{ t('delete') }}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                           stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                  </form>
+                </div>
+                {% if visit.notes %}<p class="visit-notes">{{ visit.notes }}</p>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty-state">{{ t("visits_empty") }}</p>
+        {% endif %}
+      </div>
+    </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

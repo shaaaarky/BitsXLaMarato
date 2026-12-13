@@ -1,3 +1,7 @@
 {% for category, message in get_flashed_messages(with_categories=true) %}
-  <p class="alert alert-{{ 'success' if category == 'success' else 'error' }}" role="alert">{{ message }}</p>
+  {% if category == "streak" %}
+    <p class="alert alert-streak" role="alert">{% include "_flame.html" %}<span>{{ message }}</span></p>
+  {% else %}
+    <p class="alert alert-{{ 'success' if category == 'success' else 'error' }}" role="alert">{{ message }}</p>
+  {% endif %}
 {% endfor %}

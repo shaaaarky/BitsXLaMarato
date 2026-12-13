@@ -1,6 +1,8 @@
 {% extends "base.html" %}
+{% from "_back.html" import back_button with context %}
 
 {% block title %}{{ t("costs_title") }} · Demà, millor{% endblock %}
+{% block back %}{{ back_button(url_for('main.index')) }}{% endblock %}
 
 {# A field's error message, and the attributes that link it to its input #}
 {% macro invalid(errors, name) -%}
@@ -80,6 +82,7 @@
             <div class="field">
               <label for="category">{{ t("expense_category") }}</label>
               <select id="category" name="category" required {{ invalid(expense_errors, "category") }}>
+                <button><selectedcontent></selectedcontent></button>
                 <option value="" disabled {{ 'selected' if not expense_values.get('category') }}>{{ t("choose") }}</option>
                 {% for category in categories %}
                   <option value="{{ category }}" {{ 'selected' if expense_values.get('category') == category }}>{{ t("cat_" ~ category) }}</option>

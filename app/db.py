@@ -6,7 +6,9 @@ from pathlib import Path
 DB_PATH = Path(__file__).parent / "data" / "main.db"
 # 2: check-in answers and forecasts on a 1-100 scale (they were 0-10 and 1-5)
 # 3: profiles remember the day they were created (the history starts there)
-SCHEMA_VERSION = 3
+# 4: profiles no longer ask for the DNI
+# 5: users can turn on email notifications and deactivate their account
+SCHEMA_VERSION = 5
 
 @contextmanager
 def get_db():
@@ -27,22 +29,12 @@ def init_db():
             CREATE TABLE IF NOT EXISTS users (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 email      TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL
+                password_hash TEXT NOT NULL,
+                email_notifications INTEGER NOT NULL DEFAULT 0,  -- 1 = wants emails (Settings)
+                deactivated_on TEXT                              -- YYYY-MM-DD; NULL = active
             )
         """)
-        # Personal details, filled in right after creating the account (one row per user)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS profiles (
-                user_id        INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-                nom            TEXT NOT NULL,
-                cognoms        TEXT NOT NULL,
-                dni            TEXT UNIQUE NOT NULL,  -- uppercase, no spaces: 12345678Z
-                telefon        TEXT NOT NULL,         -- 9 digits: 612345678
-                data_naixement TEXT NOT NULL,         -- YYYY-MM-DD
-                sexe           TEXT NOT NULL CHECK (sexe IN ('dona', 'home', 'altre', 'no_ho_dic')),
-                created_on     TEXT                   -- YYYY-MM-DD, when it was first filled in
-            )
-        """)
+        create_profiles_table(conn)
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         # Databases made before the check-in used sliders have answers on 0-10 and 1-5
         if version < 2 and table_exists(conn, "checkins"):
@@ -50,6 +42,10 @@ def init_db():
         create_daily_tables(conn)
         if version < 3:
             add_profile_start_date(conn)
+        if version < 4:
+            remove_dni(conn)
+        if version < 5:
+            add_account_settings(conn)
         # Hidden cost calculator: expenses paid while waiting for public support...
         conn.execute("""
             CREATE TABLE IF NOT EXISTS expenses (
@@ -68,7 +64,32 @@ def init_db():
                 resolved_on TEXT            -- YYYY-MM-DD
             )
         """)
+        # Visits to the doctor the patient notes down (Visites mèdiques)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS visits (
+                id      INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                date    TEXT NOT NULL,  -- YYYY-MM-DD
+                kind    TEXT NOT NULL,  -- who they saw: one of handle_visits.KINDS
+                notes   TEXT            -- what was said, treatment changes... (optional)
+            )
+        """)
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+
+def create_profiles_table(conn):
+    # Personal details, filled in right after creating the account (one row per user)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS profiles (
+            user_id        INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            nom            TEXT NOT NULL,
+            cognoms        TEXT NOT NULL,
+            telefon        TEXT NOT NULL,         -- 9 digits: 612345678
+            data_naixement TEXT NOT NULL,         -- YYYY-MM-DD
+            sexe           TEXT NOT NULL CHECK (sexe IN ('dona', 'home', 'altre', 'no_ho_dic')),
+            created_on     TEXT                   -- YYYY-MM-DD, when it was first filled in
+        )
+    """)
 
 
 def create_daily_tables(conn):
@@ -112,6 +133,28 @@ def add_profile_start_date(conn):
         )
         WHERE created_on IS NULL
     """)
+
+
+def add_account_settings(conn):
+    """Users made before Settings existed get notifications off and an active account."""
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
+    if "email_notifications" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN email_notifications INTEGER NOT NULL DEFAULT 0")
+    if "deactivated_on" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN deactivated_on TEXT")
+
+
+def remove_dni(conn):
+    """Rebuilds profiles without the dni column (SQLite can't drop a UNIQUE column)."""
+    if "dni" not in {row["name"] for row in conn.execute("PRAGMA table_info(profiles)")}:
+        return
+    conn.execute("ALTER TABLE profiles RENAME TO old_profiles")
+    create_profiles_table(conn)
+    conn.execute("""
+        INSERT INTO profiles (user_id, nom, cognoms, telefon, data_naixement, sexe, created_on)
+        SELECT user_id, nom, cognoms, telefon, data_naixement, sexe, created_on FROM old_profiles
+    """)
+    conn.execute("DROP TABLE old_profiles")
 
 
 def table_exists(conn, table):

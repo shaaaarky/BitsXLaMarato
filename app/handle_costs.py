@@ -10,7 +10,7 @@ CATEGORIES = ("terapia", "medicacio", "desplacament", "adaptacio", "cures", "alt
 MAX_AMOUNT = 100_000
 
 
-def _parse_date(text, errors, field):
+def parse_past_date(text, errors, field):
     """A YYYY-MM-DD date that isn't in the future, or None (adding the error to `errors`)."""
     try:
         value = date.fromisoformat(text)
@@ -26,7 +26,7 @@ def _parse_date(text, errors, field):
 def validate_expense(form):
     """Returns (data, errors) for a new expense: date, category and amount in euros."""
     data, errors = {}, {}
-    day = _parse_date(form.get("date", ""), errors, "date")
+    day = parse_past_date(form.get("date", ""), errors, "date")
     if day:
         data["date"] = day.isoformat()
 
@@ -76,10 +76,10 @@ def get_expenses(user_id):
 def validate_aid(form):
     """Returns (data, errors) for the support application dates. The decision date is optional."""
     data, errors = {}, {}
-    applied = _parse_date(form.get("applied_on", ""), errors, "applied_on")
+    applied = parse_past_date(form.get("applied_on", ""), errors, "applied_on")
     resolved = None
     if form.get("resolved_on", "").strip():
-        resolved = _parse_date(form.get("resolved_on", ""), errors, "resolved_on")
+        resolved = parse_past_date(form.get("resolved_on", ""), errors, "resolved_on")
     if applied and resolved and resolved < applied:
         errors["resolved_on"] = t("err_resolved_before")
     if not errors:

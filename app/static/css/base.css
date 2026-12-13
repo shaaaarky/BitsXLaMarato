@@ -1,36 +1,68 @@
 /* Colours, fonts and basic element styles. Change the palette here. */
 
 :root {
-  --bg: #f6f2ec;          /* warm cream page */
-  --surface: #fffdfa;     /* cards, inputs */
-  --text: #2e2a27;
-  --muted: #5c554f;
-  --border: #e4dcd1;      /* decorative lines */
-  --border-strong: #8f8376; /* input borders, 3:1 contrast */
-  --accent: #3d7566;      /* soft sage-teal */
-  --accent-hover: #335f53;
+  --bg: #f7efe4;          /* warm linen page */
+  --surface: #fffaf3;     /* cards, inputs */
+  --text: #3a2f28;        /* warm brown-black */
+  --muted: #6b5d52;
+  --border: #e8dccb;      /* decorative lines */
+  --border-strong: #9a8877; /* input borders, 3:1 contrast */
+  --accent: #48725a;      /* gentle sage: buttons */
+  --accent-hover: #3d6249;
   --accent-text: #ffffff;
-  --accent-soft: #e3efe9;
-  --link: #2f6b5c;
+  --accent-soft: #e7eee2;
+  --link: #48725a;
   --error-bg: #fbeae6;
   --error-text: #8c2f22;
-  --success-bg: #e5f1e9;
-  --success-text: #245a3d;
+  --success-bg: #e6efe0;
+  --success-text: #355b3f;
   --warning-bg: #fcf0d9;
   --warning-text: #74480a;
   --series-felt: #1a7f5e;      /* chart lines: checked for colour blindness and contrast */
   --series-predicted: #d6772f;
-  --shadow: 0 1px 2px rgb(60 45 30 / 0.06), 0 8px 24px rgb(60 45 30 / 0.08);
-  --art-sky: #e3efe9;     /* landing illustration */
-  --art-sun: #f0c58e;
-  --art-hill-back: #9cc7b8;
-  --art-hill-front: #3d7566;
+  --shadow: 0 1px 2px rgb(90 60 30 / 0.07), 0 2px 8px rgb(90 60 30 / 0.06); /* tight, not floaty */
+  --shadow-hover: 0 3px 10px rgb(90 60 30 / 0.18); /* buttons lifting under the pointer */
+  --art-sky: #f6e4d0;     /* landing illustration: peach sky at sunrise */
+  --art-sun: #f2b77e;
+  --art-hill-back: #b7cbaa;
+  --art-hill-front: #48725a;
 
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius: 14px;
-  --radius-small: 10px;
+  --radius: 8px;
+  --radius-small: 6px;
 
   color-scheme: light;
+}
+
+/* Dark mode (Settings): the same warm palette, for the evening. All pairs checked for contrast. */
+[data-theme="dark"] {
+  --bg: #1d1814;
+  --surface: #28211c;
+  --text: #f3eadf;
+  --muted: #c4b5a6;
+  --border: #3e352d;
+  --border-strong: #85776a;
+  --accent: #8dbb9c;      /* lighter sage, with dark text on buttons */
+  --accent-hover: #a3cbb0;
+  --accent-text: #15211a;
+  --accent-soft: #2e3a31;
+  --link: #9fcdaf;
+  --error-bg: #3f231d;
+  --error-text: #f2a999;
+  --success-bg: #243329;
+  --success-text: #a8d5b4;
+  --warning-bg: #3a2e19;
+  --warning-text: #eec68a;
+  --series-felt: #62c79f;
+  --series-predicted: #f0a465;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+  --shadow-hover: 0 3px 10px rgb(0 0 0 / 0.45);
+  --art-sky: #3a2e25;
+  --art-sun: #e9a96c;
+  --art-hill-back: #5b7660;
+  --art-hill-front: #8dbb9c;
+
+  color-scheme: dark; /* dark scrollbars, date pickers… */
 }
 
 *,
@@ -62,10 +94,11 @@ h3 {
   line-height: 1.25;
   margin: 0 0 0.5em;
   font-weight: 700;
+  letter-spacing: -0.01em;
   overflow-wrap: break-word; /* long emails don't overflow on phones */
 }
 
-h1 { font-size: 1.75rem; }
+h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
 h2 { font-size: 1.375rem; }
 
 @media (min-width: 48rem) {
@@ -113,15 +146,25 @@ a:hover { text-decoration-thickness: 2px; }
   }
 }
 
-/* ---- Accessibility mode (the "Aa" button in the banner) ----
-   Much bigger text, darker secondary text and borders, thicker underlines.
+/* ---- Accessibility mode ("Text gran" in Settings) ----
+   Much bigger text, stronger secondary text and borders, thicker underlines.
    Layout changes for this mode are in layout.css and components.css. */
 .large-text {
   font-size: 150%; /* 24px base instead of 18px; everything sized in rem grows with it */
-  --text: #15120f;
-  --muted: #38322d;
-  --border: #b3a797;
-  --border-strong: #5c5248;
+}
+
+.large-text:not([data-theme="dark"]) {
+  --text: #241c16;
+  --muted: #4a3f36;
+  --border: #bba78f;
+  --border-strong: #6e5f51;
+}
+
+.large-text[data-theme="dark"] {
+  --text: #ffffff;
+  --muted: #ddd1c4;
+  --border: #5e5248;
+  --border-strong: #a99a8b;
 }
 
 .large-text body {

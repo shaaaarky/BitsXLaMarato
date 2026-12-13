@@ -7,12 +7,25 @@
 }
 
 main {
-  flex: 1; /* pushes the footer to the bottom on short pages */
+  flex: 1; /* fills the screen on short pages */
 }
 
 main.container {
-  padding-top: 2rem;
-  padding-bottom: 3rem;
+  padding-top: 1.5rem;
+  padding-bottom: 2.5rem;
+}
+
+/* "← Enrere" just under the banner, lined up with the name; the page below needs less room on top */
+.back-bar {
+  padding-top: 1rem;
+}
+
+.back-bar + .auth {
+  padding-top: 1.5rem;
+}
+
+.back-bar + main.container {
+  padding-top: 1rem;
 }
 
 /* Banner at the top of every page */
@@ -29,21 +42,17 @@ main.container {
   min-height: 4rem;
 }
 
-.banner-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Home page: two sections, side by side on wide screens */
+/* Home page: today on top, then two rows of two sections side by side on wide screens
+   (tomorrow | history, hidden cost | visits). Close together, so the page reads as one piece. */
 .today {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
-.dashboard-grid {
+.dashboard-grid,
+.dashboard-pair {
   display: grid;
-  gap: 2rem;
-  margin-top: 2rem;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
 }
 
 .dashboard-section,
@@ -53,8 +62,12 @@ main.container {
 
 .dashboard-column {
   display: grid;
-  gap: 2rem;
+  gap: 1.25rem;
   align-content: start;
+}
+
+.dashboard-section h2 {
+  margin-bottom: 0.375em;
 }
 
 .dashboard-column > * {
@@ -64,14 +77,29 @@ main.container {
 /* Cost calculator: result and dates on the left, expenses on the right */
 .costs-grid {
   display: grid;
-  gap: 2rem;
-  margin-top: 1.5rem;
+  gap: 1.25rem;
+  margin-top: 1rem;
 }
 
 @media (min-width: 64rem) {
   .dashboard-grid {
     grid-template-columns: minmax(18rem, 1fr) 2fr;
-    align-items: start;
+  }
+
+  .dashboard-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Side by side, the two cards of a row end at the same height (no ragged gaps) */
+  .dashboard-grid > .dashboard-section,
+  .dashboard-pair > .dashboard-section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-grid > .dashboard-section > .panel,
+  .dashboard-pair > .dashboard-section > .panel {
+    flex: 1;
   }
 
   .costs-grid {
@@ -135,19 +163,6 @@ main.container {
   margin-bottom: 1.25rem;
 }
 
-/* Footer on every page */
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding-block: 1.25rem;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.site-footer p {
-  margin: 0;
-  max-width: none;
-}
-
 /* ---- Phones (narrower than 576px) ---- */
 @media (max-width: 35.99rem) {
   /* The card fills the screen instead of floating in the middle */
@@ -169,13 +184,28 @@ main.container {
     padding-top: 1.5rem;
   }
 
-  .banner-inner {
-    flex-wrap: wrap; /* very narrow screens: the buttons drop below the name */
-    gap: 0.5rem;
+  /* The card fills the screen right under the back button */
+  .back-bar {
+    padding-block: 0.75rem;
   }
 
-  .banner-actions {
-    gap: 0.25rem;
+  .back-bar + .auth {
+    padding-top: 0;
+  }
+
+  /* The section boxes closer together */
+  .today {
+    margin-top: 0.75rem;
+  }
+
+  .dashboard-grid,
+  .dashboard-pair {
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .banner-inner {
+    gap: 0.5rem;
   }
 
   .banner .brand {
@@ -190,7 +220,7 @@ main.container {
   }
 
   main.container {
-    padding-top: 3rem;
+    padding-top: 2rem;
   }
 
   .banner-inner {
@@ -240,10 +270,10 @@ main.container {
 
 /* ---- Accessibility mode: everything in one column, so the big text has room ---- */
 .large-text .dashboard-grid,
+.large-text .dashboard-pair,
 .large-text .costs-grid,
 .large-text .hero-inner,
-.large-text .form-row,
-.large-text .choice-grid {
+.large-text .form-row {
   grid-template-columns: 1fr;
 }
 

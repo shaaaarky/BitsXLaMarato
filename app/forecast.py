@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from .handle_status import get_recent_checkins, save_prediction
 from .risk import DiaHistoric, PrevisioDema, prediu_dema
+from .translations import t
 from .weather import get_daily_weather
 
 DAYS_NEEDED = 5     # the model needs the last 5 days
@@ -44,7 +45,10 @@ def predict_day(user_id, day, weather):
         for c in checkins
     ]
     forecast = weather[day]
-    result = prediu_dema(last_days, PrevisioDema(**forecast))
+    result = prediu_dema(last_days, PrevisioDema(
+        tmax=forecast["tmax"], humidity=forecast["humidity"],
+        pressure=forecast["pressure"], daylight=forecast["daylight"],
+    ))
     save_prediction(
         user_id, day,
         score=wellbeing_from_risk(result.score),
@@ -64,6 +68,31 @@ def update_tomorrow(user_id):
     if len(get_recent_checkins(user_id, before=tomorrow, days=LOOKBACK_DAYS)) < DAYS_NEEDED:
         return "not_enough_data"  # don't call the weather API if we can't use it anyway
     return predict_day(user_id, tomorrow, get_daily_weather())
+
+
+def explain(details, status):
+    """Tomorrow's forecast in one plain sentence: the weather, the one thing that weighs most
+    (only on fair or hard days) and how we think they'll feel. For example:
+    "Demà farà sol i, pel que has registrat aquests últims dies, creiem que et trobaràs bé."
+    Texts: "sky_*", "why_*", "outcome_*" and "outlook_*" in translations.py."""
+    details = details or {}
+    sky = (details.get("weather") or {}).get("sky")  # forecasts made before we had it: no sky
+    weather = t("sky_" + sky) if sky else None
+    outcome = t("outcome_" + status)
+    factors = details.get("factors") or []
+    if status != "good" and factors:
+        top = factors[0]  # the model lists them from most to least important
+        value = round(top["value"]) if top.get("value") is not None else ""
+        reason = t("why_" + top["key"], value=value)
+        if weather:
+            sentence = t("outlook_reason", weather=weather, reason=reason, outcome=outcome)
+        else:
+            sentence = t("outlook_reason_noweather", reason=reason, outcome=outcome)
+    elif weather:
+        sentence = t("outlook_plain", weather=weather, outcome=outcome)
+    else:
+        sentence = t("outlook_plain_noweather", outcome=outcome)
+    return sentence[0].upper() + sentence[1:]
 
 
 def checkins_count(user_id):

@@ -1,7 +1,7 @@
 # This program handles how the patient is doing day by day:
 #   - checkins: what they answer in "Com et trobes avui?" (six sliders from 1 to 100)
 #   - predictions: what the forecasting model (forecast.py + risk.py) expects for each day
-# The home page uses it for the check-in form, "Estat de demà" and the history chart.
+# The home page uses it for the check-in form, "Estat de demà", the history chart and the streak.
 
 import json
 from datetime import date, timedelta
@@ -48,6 +48,24 @@ def get_checkin(user_id, day):
             "SELECT * FROM checkins WHERE user_id = ? AND date = ?", (user_id, day.isoformat())
         ).fetchone()
     return dict(row) if row else None
+
+
+def get_streak(user_id, today=None):
+    """Days in a row with a check-in, counting back from today, or from yesterday while today's
+    isn't done yet (the streak isn't lost until the day is over).
+    Returns {"days": how many, "today": whether today's is done}."""
+    today = today or date.today()
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT date FROM checkins WHERE user_id = ? AND date <= ?", (user_id, today.isoformat())
+        ).fetchall()
+    done = {date.fromisoformat(row["date"]) for row in rows}
+    day = today if today in done else today - timedelta(days=1)
+    days = 0
+    while day in done:
+        days += 1
+        day -= timedelta(days=1)
+    return {"days": days, "today": today in done}
 
 
 def get_recent_checkins(user_id, before, days=14):
@@ -123,14 +141,6 @@ def get_history(user_id, start):
 
 
 def summarize(history):
-    """Average score and average gap between forecast and reality (None when there's no data)."""
+    """Average score (None when there's no data)."""
     felt = [day["felt"] for day in history if day["felt"] is not None]
-    gaps = [
-        abs(day["felt"] - day["predicted"])
-        for day in history
-        if day["felt"] is not None and day["predicted"] is not None
-    ]
-    return {
-        "average": mean(felt) if felt else None,
-        "gap": mean(gaps) if gaps else None,
-    }
+    return {"average": mean(felt) if felt else None}

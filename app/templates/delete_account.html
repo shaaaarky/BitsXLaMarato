@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_back.html" import back_button with context %}
+
+{% block title %}{{ t("delete_title") }} · Demà, millor{% endblock %}
+{% block back %}{{ back_button(url_for('main.settings')) }}{% endblock %}
+
+{% block body %}
+{# Last stop before deleting: the password and a tick, so it can't happen by accident #}
+<main class="auth">
+  <div class="card">
+    <h1>{{ t("delete_confirm_title") }}</h1>
+    <p>{{ t("delete_text") }} <strong>{{ t("delete_confirm_text") }}</strong></p>
+
+    {% include "_flashes.html" %}
+
+    <form method="post" class="form" novalidate data-loading="{{ t('loading_delete') }}">
+      <div class="field">
+        <label for="password">{{ t("delete_password") }}</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password"
+               {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+        {% if errors.password %}<p class="field-error" id="password-error">{{ errors.password }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label class="check-row">
+          <input type="checkbox" name="confirm" value="1" required
+                 {% if errors.confirm %}aria-invalid="true" aria-describedby="confirm-error"{% endif %}>
+          {{ t("delete_check") }}
+        </label>
+        {% if errors.confirm %}<p class="field-error" id="confirm-error">{{ errors.confirm }}</p>{% endif %}
+      </div>
+
+      <button class="button button-danger" type="submit">{{ t("delete_confirm_button") }}</button>
+      <a class="button button-quiet button-block" href="{{ url_for('main.settings') }}">{{ t("cancel") }}</a>
+    </form>
+  </div>
+</main>
+{% endblock %}

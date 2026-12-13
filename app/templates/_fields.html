@@ -1,0 +1,58 @@
+{# Form fields shared by "create an account" and "edit your details".
+   Import them with the page's values and errors:
+   {% from "_fields.html" import field, name_fields, detail_fields with context %} #}
+
+{# One labelled input with its hint and error message. messages: texts signup.js shows
+   before sending, by kind of problem: {"missing": "…", "invalid": "…"} -> data-msg-missing…
+   check: an extra rule signup.js knows ("phone") #}
+{% macro field(name, type="text", hint=None, label=None, messages={}, check=None) %}
+  {% set described = ((name ~ "-hint ") if hint else "") ~ ((name ~ "-error") if errors[name] else "") %}
+  <div class="field">
+    <label for="{{ name }}">{{ label or t("field_" ~ name) }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" required
+           value="{{ values.get(name, '') }}"
+           {% if errors[name] %}aria-invalid="true"{% endif %}
+           {% if described %}aria-describedby="{{ described | trim }}"{% endif %}
+           {% for kind, text in messages.items() %} data-msg-{{ kind }}="{{ text }}"{% endfor %}
+           {% if check %}data-check="{{ check }}"{% endif %}
+           {{- kwargs | xmlattr }}>
+    {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+    {% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Sex: a closed list, the options only show when you open it #}
+{% macro sex_select() %}
+  <div class="field">
+    <label for="sexe">{{ t("field_sexe") }}</label>
+    <select id="sexe" name="sexe" required data-msg-missing="{{ t('err_choose') }}"
+            {% if errors.sexe %}aria-invalid="true" aria-describedby="sexe-error"{% endif %}>
+      <button><selectedcontent></selectedcontent></button>
+      <option value="" disabled {{ 'selected' if values.get('sexe') not in sexes }}>{{ t("choose") }}</option>
+      {% for value in sexes %}
+        <option value="{{ value }}" {{ 'selected' if values.get('sexe') == value }}>{{ t("sex_" ~ value) }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.sexe %}<p class="field-error" id="sexe-error">{{ errors.sexe }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{# The fields of each part of the profile, with the messages for checking them in the browser #}
+{% macro name_fields() %}
+  <div class="form-row">
+    {{ field("nom", autocomplete="given-name", maxlength=50, messages={"missing": t("err_nom_required")}) }}
+    {{ field("cognoms", autocomplete="family-name", maxlength=100, messages={"missing": t("err_cognoms_required")}) }}
+  </div>
+{% endmacro %}
+
+{% macro detail_fields() %}
+  <div class="form-row">
+    {{ field("telefon", type="tel", hint=t("hint_telefon"), autocomplete="tel-national", maxlength=16,
+             check="phone",
+             messages={"missing": t("err_phone_required"), "invalid": t("err_phone_invalid")}) }}
+    {{ field("data_naixement", type="date", autocomplete="bday", min=min_date, max=max_date,
+             messages={"missing": t("err_date_invalid"), "invalid": t("err_date_invalid"),
+                       "overflow": t("err_date_future"), "underflow": t("err_date_old")}) }}
+  </div>
+  {{ sex_select() }}
+{% endmacro %}

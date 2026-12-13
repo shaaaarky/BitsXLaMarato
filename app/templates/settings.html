@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_back.html" import back_button with context %}
+
+{% block title %}{{ t("nav_settings") }} · Demà, millor{% endblock %}
+{% block back %}{{ back_button(url_for('main.index')) }}{% endblock %}
+
+{# A switch: a checkbox drawn as on/off, with its name and a line explaining it #}
+{% macro switch(name, label, hint, on) %}
+  <label class="toggle-row">
+    <span>
+      <span class="toggle-label">{{ label }}</span>
+      <span class="hint">{{ hint }}</span>
+    </span>
+    <input class="toggle" type="checkbox" role="switch" name="{{ name }}" value="1" {% if on %}checked{% endif %}>
+  </label>
+{% endmacro %}
+
+{% block body %}
+<main class="auth">
+  <div class="card">
+    <h1>{{ t("nav_settings") }}</h1>
+
+    {% include "_flashes.html" %}
+
+    {# Every form here saves as soon as something changes (static/js/settings.js);
+       the Save buttons are only for browsers without JavaScript #}
+    <section class="settings-section" aria-labelledby="display-title">
+      <h2 id="display-title" class="panel-title">{{ t("settings_display") }}</h2>
+      <form method="post" class="toggle-form" data-autosave>
+        <input type="hidden" name="form" value="display">
+        <div class="field setting-language">
+          <label for="lang">{{ t("language") }}</label>
+          <select id="lang" name="lang">
+            <button><selectedcontent></selectedcontent></button>
+            {% for code, name in languages.items() %}
+              {# The flag only shows in browsers that can style the list; the others show the name #}
+              <option value="{{ code }}" lang="{{ code }}" {{ 'selected' if code == g.lang }}>
+                <img class="flag" src="{{ url_for('static', filename='img/flags/' ~ code ~ '.svg') }}" alt="" width="24" height="16">
+                {{ name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ switch("large_text", t("large_text"), t("large_text_hint"), g.large_text) }}
+        {{ switch("dark", t("dark_mode"), t("dark_mode_hint"), g.dark) }}
+        <button class="button button-secondary" type="submit" data-autosave-button>{{ t("today_save") }}</button>
+      </form>
+    </section>
+
+    {% if g.user %}
+      <section class="settings-section" aria-labelledby="notifications-title">
+        <h2 id="notifications-title" class="panel-title">{{ t("settings_notifications") }}</h2>
+        <form method="post" class="toggle-form" data-autosave>
+          <input type="hidden" name="form" value="notifications">
+          {{ switch("email_notifications", t("notify_email"), t("notify_email_hint", email=g.user.email),
+                    g.user.email_notifications) }}
+          <button class="button button-secondary" type="submit" data-autosave-button>{{ t("today_save") }}</button>
+        </form>
+      </section>
+
+      {# Folded away so nobody ends up here by accident #}
+      <details class="account-zone">
+        <summary>{{ t("account_zone") }}</summary>
+
+        <section class="account-zone-part" aria-labelledby="deactivate-title">
+          <h3 id="deactivate-title">{{ t("deactivate_title") }}</h3>
+          <p>{{ t("deactivate_text") }}</p>
+          <form method="post" action="{{ url_for('main.deactivate_account') }}">
+            <button class="button button-quiet" type="submit">{{ t("deactivate_title") }}</button>
+          </form>
+        </section>
+
+        <section class="account-zone-part" aria-labelledby="delete-title">
+          <h3 id="delete-title">{{ t("delete_title") }}</h3>
+          <p>{{ t("delete_text") }}</p>
+          <a class="button button-danger-outline" href="{{ url_for('main.delete_account') }}">{{ t("delete_title") }}</a>
+        </section>
+      </details>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

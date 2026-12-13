@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_fields.html" import field, name_fields, detail_fields with context %}
+{% from "_back.html" import back_button with context %}
+
+{% block title %}{{ t("create_account") }} · Demà, millor{% endblock %}
+{# First step: back to the start page. Later steps: signup.js makes it go back one step. #}
+{% block back %}{{ back_button(url_for('main.index'), **{"data-signup-back": ""}) }}{% endblock %}
+
+{% block body %}
+{# Three steps, one at a time (static/js/signup.js): name, the other details, then email and
+   password. The account is only made at the end, when everything is filled in.
+   Without JavaScript the three steps show one under the other. #}
+<main class="auth">
+  <div class="card">
+
+    <div class="stepper-progress signup-progress" hidden data-progress>
+      <p class="eyebrow" aria-live="polite" data-count></p>
+      <div class="progress-bar" aria-hidden="true"><span data-progress-fill></span></div>
+    </div>
+    <h1>{{ t("create_account") }}</h1>
+
+    {% include "_flashes.html" %}
+    {% if errors %}
+      <p class="alert alert-error" role="alert">{{ t("check_fields") }}</p>
+    {% endif %}
+
+    <form method="post" class="form" novalidate data-signup
+          data-step-text="{{ t('step', n='{n}', total=3) }}" data-loading="{{ t('loading_signup') }}">
+      <fieldset class="signup-step" data-step>
+        <legend class="signup-step-title">{{ t("signup_name_title") }}</legend>
+        {{ name_fields() }}
+      </fieldset>
+
+      <fieldset class="signup-step" data-step>
+        <legend class="signup-step-title">{{ t("signup_about_title") }}</legend>
+        {{ detail_fields() }}
+      </fieldset>
+
+      <fieldset class="signup-step" data-step>
+        <legend class="signup-step-title">{{ t("signup_login_title") }}</legend>
+        {{ field("email", type="email", label=t("email"), autocomplete="email", maxlength=254,
+                 messages={"missing": t("flash_bad_email"), "invalid": t("flash_bad_email")}) }}
+        {{ field("password", type="password", label=t("password"), hint=t("password_hint"),
+                 autocomplete="new-password", minlength=8,
+                 messages={"missing": t("flash_short_password"), "invalid": t("flash_short_password")}) }}
+      </fieldset>
+
+      <button class="button button-primary" type="button" hidden data-next>{{ t("next") }}</button>
+      <button class="button button-primary" type="submit" data-submit>{{ t("create_account") }}</button>
+    </form>
+
+    <p class="switch">{{ t("have_account") }} <a href="{{ url_for('main.login') }}">{{ t("login_title") }}</a></p>
+  </div>
+</main>
+{% endblock %}

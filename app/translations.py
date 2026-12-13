@@ -8,19 +8,12 @@ LANGUAGES = {"ca": "Català", "es": "Español", "en": "English"}
 DEFAULT_LANGUAGE = "ca"
 
 STRINGS = {
-    # Banner and footer
+    # Banner
+    "menu": {"ca": "Menú", "es": "Menú", "en": "Menu"},
     "language": {"ca": "Idioma", "es": "Idioma", "en": "Language"},
-    "profile_menu": {"ca": "Perfil", "es": "Perfil", "en": "Profile"},
-    "large_text_on": {"ca": "Activa el text gran", "es": "Activar el texto grande", "en": "Turn on large text"},
-    "large_text_off": {"ca": "Desactiva el text gran", "es": "Desactivar el texto grande", "en": "Turn off large text"},
     "nav_profile": {"ca": "El meu perfil", "es": "Mi perfil", "en": "My profile"},
-    "nav_edit_profile": {"ca": "Edita el perfil", "es": "Editar perfil", "en": "Edit profile"},
     "logout": {"ca": "Tanca la sessió", "es": "Cerrar sesión", "en": "Log out"},
-    "footer": {
-        "ca": "Demà, millor és un projecte de la hackathon #BitsXLaMarató. Les previsions són orientatives i no substitueixen el consell del teu equip mèdic.",
-        "es": "Demà, millor es un proyecto del hackathon #BitsXLaMarató. Las previsiones son orientativas y no sustituyen el consejo de tu equipo médico.",
-        "en": "Demà, millor is a #BitsXLaMarató hackathon project. Forecasts are only a guide and don't replace advice from your medical team.",
-    },
+    "nav_settings": {"ca": "Configuració", "es": "Configuración", "en": "Settings"},
 
     # Landing page
     "landing_eyebrow": {
@@ -34,9 +27,9 @@ STRINGS = {
         "en": "Get ahead of the hard days",
     },
     "landing_lead": {
-        "ca": "Demà, millor t'ajuda a fer el seguiment dels teus símptomes, t'avisa quan el temps pot fer que demà sigui un dia més complicat i et calcula què et costarà el dia a dia mentre esperes les ajudes públiques.",
-        "es": "Demà, millor te ayuda a hacer el seguimiento de tus síntomas, te avisa cuando el tiempo puede hacer que mañana sea un día más complicado y te calcula cuánto te costará el día a día mientras esperas las ayudas públicas.",
-        "en": "Demà, millor helps you keep track of your symptoms, warns you when the weather could make tomorrow a harder day, and works out what day-to-day life will cost while you wait for public support.",
+        "ca": "Segueix els teus símptomes, mira com et pots trobar demà i calcula què et costa el dia a dia.",
+        "es": "Sigue tus síntomas, mira cómo te puedes encontrar mañana y calcula cuánto te cuesta el día a día.",
+        "en": "Track your symptoms, see how tomorrow might go and work out what day-to-day life costs you.",
     },
     "enter": {"ca": "Entrar", "es": "Entrar", "en": "Log in"},
     "create_account": {"ca": "Crea un compte", "es": "Crear una cuenta", "en": "Create an account"},
@@ -47,26 +40,29 @@ STRINGS = {
     },
     "feature1_title": {"ca": "Registre diari", "es": "Registro diario", "en": "Daily log"},
     "feature1_text": {
-        "ca": "Apunta com et trobes cada dia (fatiga, dolor, son…) en menys d'un minut.",
-        "es": "Apunta cómo te encuentras cada día (fatiga, dolor, sueño…) en menos de un minuto.",
-        "en": "Note how you feel each day (fatigue, pain, sleep…) in under a minute.",
+        "ca": "Com et trobes, en menys d'un minut.",
+        "es": "Cómo te encuentras, en menos de un minuto.",
+        "en": "How you feel, in under a minute.",
     },
     "feature2_title": {"ca": "Previsió per a demà", "es": "Previsión para mañana", "en": "Tomorrow's forecast"},
     "feature2_text": {
-        "ca": "Creuem els teus registres amb la temperatura, la humitat, la pressió i les hores de llum per estimar el risc de brot.",
-        "es": "Cruzamos tus registros con la temperatura, la humedad, la presión y las horas de luz para estimar el riesgo de brote.",
-        "en": "We combine your logs with temperature, humidity, air pressure and daylight hours to estimate your risk of a relapse.",
+        "ca": "A partir dels teus registres i del temps.",
+        "es": "A partir de tus registros y del tiempo.",
+        "en": "From your logs and the weather.",
     },
     "feature3_title": {"ca": "Calculadora de costos", "es": "Calculadora de costes", "en": "Cost calculator"},
     "feature3_text": {
-        "ca": "Descobreix quant et costarà el dia a dia mentre esperes que arribin les ajudes públiques.",
-        "es": "Descubre cuánto te costará el día a día mientras esperas a que lleguen las ayudas públicas.",
-        "en": "Find out what day-to-day life will cost you while you wait for public support to arrive.",
+        "ca": "El que pagues mentre esperes les ajudes.",
+        "es": "Lo que pagas mientras esperas las ayudas.",
+        "en": "What you pay while you wait for support.",
     },
 
     # Log in and create account
     "login_title": {"ca": "Inicia sessió", "es": "Inicia sesión", "en": "Log in"},
-    "step": {"ca": "Pas {n} de 2", "es": "Paso {n} de 2", "en": "Step {n} of 2"},
+    "step": {"ca": "Pas {n} de {total}", "es": "Paso {n} de {total}", "en": "Step {n} of {total}"},
+    "signup_name_title": {"ca": "Com et dius?", "es": "¿Cómo te llamas?", "en": "What's your name?"},
+    "signup_about_title": {"ca": "Una mica més sobre tu", "es": "Un poco más sobre ti", "en": "A bit more about you"},
+    "signup_login_title": {"ca": "Amb què entraràs", "es": "Con qué entrarás", "en": "How you'll log in"},
     "email": {"ca": "Correu electrònic", "es": "Correo electrónico", "en": "Email"},
     "password": {"ca": "Contrasenya", "es": "Contraseña", "en": "Password"},
     "password_hint": {"ca": "Almenys 8 caràcters.", "es": "Al menos 8 caracteres.", "en": "At least 8 characters."},
@@ -94,20 +90,121 @@ STRINGS = {
         "en": "This email is already registered.",
     },
     "flash_account_created": {
-        "ca": "Compte creat. Ara completa les teves dades.",
-        "es": "Cuenta creada. Ahora completa tus datos.",
-        "en": "Account created. Now fill in your details.",
+        "ca": "S'ha creat el teu compte.",
+        "es": "Se ha creado tu cuenta.",
+        "en": "Your account has been created.",
+    },
+    "flash_reactivated": {
+        "ca": "Hola de nou! Hem tornat a activar el teu compte.",
+        "es": "¡Hola de nuevo! Hemos vuelto a activar tu cuenta.",
+        "en": "Welcome back! Your account is active again.",
+    },
+
+    # Loading screen (static/js/loading.js)
+    "loading_signup": {"ca": "Creant el teu compte…", "es": "Creando tu cuenta…", "en": "Creating your account…"},
+    "loading_login": {"ca": "Entrant…", "es": "Entrando…", "en": "Logging in…"},
+    "loading_checkin": {
+        "ca": "Desant i calculant la previsió de demà…",
+        "es": "Guardando y calculando la previsión de mañana…",
+        "en": "Saving and working out tomorrow's forecast…",
+    },
+    "loading_saving": {"ca": "Desant…", "es": "Guardando…", "en": "Saving…"},
+    "loading_delete": {"ca": "Esborrant el compte…", "es": "Borrando la cuenta…", "en": "Deleting your account…"},
+
+    # Settings
+    "settings_display": {"ca": "Pantalla", "es": "Pantalla", "en": "Display"},
+    "large_text": {"ca": "Text gran", "es": "Texto grande", "en": "Large text"},
+    "large_text_hint": {
+        "ca": "Lletra molt més gran, més contrast i tot en una sola columna.",
+        "es": "Letra mucho más grande, más contraste y todo en una sola columna.",
+        "en": "Much bigger text, more contrast and everything in one column.",
+    },
+    "dark_mode": {"ca": "Mode fosc", "es": "Modo oscuro", "en": "Dark mode"},
+    "dark_mode_hint": {
+        "ca": "Colors foscos, més suaus per a la vista quan hi ha poca llum.",
+        "es": "Colores oscuros, más suaves para la vista cuando hay poca luz.",
+        "en": "Dark colours, easier on the eyes in low light.",
+    },
+    "settings_notifications": {"ca": "Avisos", "es": "Avisos", "en": "Notifications"},
+    "notify_email": {"ca": "Avisos per correu electrònic", "es": "Avisos por correo electrónico", "en": "Email notifications"},
+    "notify_email_hint": {
+        "ca": "T'escriurem a {email} quan demà pugui ser un dia difícil.",
+        "es": "Te escribiremos a {email} cuando mañana pueda ser un día difícil.",
+        "en": "We'll write to {email} when tomorrow could be a hard day.",
+    },
+    "flash_settings_saved": {"ca": "Preferències desades.", "es": "Preferencias guardadas.", "en": "Preferences saved."},
+    "account_zone": {
+        "ca": "Desactivar o esborrar el compte",
+        "es": "Desactivar o borrar la cuenta",
+        "en": "Deactivate or delete your account",
+    },
+    "deactivate_title": {"ca": "Desactiva el compte", "es": "Desactivar la cuenta", "en": "Deactivate your account"},
+    "deactivate_text": {
+        "ca": "Tanquem la sessió i el compte queda en pausa, sense avisos. No perds cap dada: quan tornis a entrar, es tornarà a activar.",
+        "es": "Cerramos la sesión y la cuenta queda en pausa, sin avisos. No pierdes ningún dato: cuando vuelvas a entrar, se volverá a activar.",
+        "en": "We log you out and pause your account, with no notifications. You don't lose any data: when you log in again, it turns back on.",
+    },
+    "flash_deactivated": {
+        "ca": "Has desactivat el compte. Entra quan vulguis per tornar-lo a activar.",
+        "es": "Has desactivado la cuenta. Entra cuando quieras para volver a activarla.",
+        "en": "Your account is deactivated. Log in whenever you like to turn it back on.",
+    },
+    "delete_title": {"ca": "Esborra el compte", "es": "Borrar la cuenta", "en": "Delete your account"},
+    "delete_text": {
+        "ca": "S'esborren per sempre el teu perfil, els registres, les previsions, les despeses i les visites.",
+        "es": "Se borran para siempre tu perfil, los registros, las previsiones, los gastos y las visitas.",
+        "en": "Your profile, check-ins, forecasts, expenses and visits are deleted for good.",
+    },
+    "delete_confirm_title": {
+        "ca": "Segur que vols esborrar el compte?",
+        "es": "¿Seguro que quieres borrar la cuenta?",
+        "en": "Are you sure you want to delete your account?",
+    },
+    "delete_confirm_text": {
+        "ca": "No es pot desfer. Si només vols fer una pausa, pots desactivar el compte a la configuració.",
+        "es": "No se puede deshacer. Si solo quieres hacer una pausa, puedes desactivar la cuenta en la configuración.",
+        "en": "This can't be undone. If you only want a break, you can deactivate your account in Settings instead.",
+    },
+    "delete_password": {
+        "ca": "Escriu la contrasenya per confirmar-ho",
+        "es": "Escribe la contraseña para confirmarlo",
+        "en": "Enter your password to confirm",
+    },
+    "delete_check": {
+        "ca": "Entenc que les meves dades no es podran recuperar.",
+        "es": "Entiendo que mis datos no se podrán recuperar.",
+        "en": "I understand my data can't be recovered.",
+    },
+    "delete_confirm_button": {"ca": "Esborra el compte per sempre", "es": "Borrar la cuenta para siempre", "en": "Delete my account for good"},
+    "err_wrong_password": {"ca": "La contrasenya no és correcta.", "es": "La contraseña no es correcta.", "en": "That password isn't right."},
+    "err_confirm_delete": {"ca": "Marca la casella per confirmar-ho.", "es": "Marca la casilla para confirmarlo.", "en": "Tick the box to confirm."},
+    "flash_deleted": {
+        "ca": "Hem esborrat el teu compte i totes les teves dades.",
+        "es": "Hemos borrado tu cuenta y todos tus datos.",
+        "en": "Your account and all your data have been deleted.",
     },
 
     # Home (logged in)
     "hello": {"ca": "Hola, {name}!", "es": "¡Hola, {name}!", "en": "Hi, {name}!"},
-    "scale_hint": {
-        "ca": "Escala de 0 (molt malament) a 100 (molt bé).",
-        "es": "Escala de 0 (muy mal) a 100 (muy bien).",
-        "en": "Scale from 0 (very bad) to 100 (very good).",
+
+    # Streak: days in a row with a check-in
+    "streak_one": {"ca": "dia seguit", "es": "día seguido", "en": "day in a row"},
+    "streak_many": {"ca": "dies seguits", "es": "días seguidos", "en": "days in a row"},
+    "streak_keep": {
+        "ca": "Fes-lo avui per no perdre la ratxa!",
+        "es": "¡Hazlo hoy para no perder la racha!",
+        "en": "Do it today to keep your streak!",
     },
-    "out_of_100": {"ca": "de 100", "es": "de 100", "en": "out of 100"},
-    "points_unit": {"ca": "punts", "es": "puntos", "en": "points"},
+    "streak_welcome_keep": {
+        "ca": "Portes {n} dies seguits fent el registre. Fes el d'avui per mantenir la ratxa!",
+        "es": "Llevas {n} días seguidos haciendo el registro. ¡Haz el de hoy para mantener la racha!",
+        "en": "You've checked in {n} days in a row. Do today's to keep your streak going!",
+    },
+    "streak_welcome_done": {
+        "ca": "Portes {n} dies seguits fent el registre. Molt bé!",
+        "es": "Llevas {n} días seguidos haciendo el registro. ¡Muy bien!",
+        "en": "You've checked in {n} days in a row. Well done!",
+    },
 
     # Home: how do you feel today
     "today_title": {"ca": "Com et trobes avui?", "es": "¿Cómo te encuentras hoy?", "en": "How are you feeling today?"},
@@ -141,14 +238,12 @@ STRINGS = {
     "today_save": {"ca": "Desa", "es": "Guardar", "en": "Save"},
     "checkin_start": {"ca": "Comença", "es": "Empezar", "en": "Start"},
     "checkin_change": {"ca": "Canvia les respostes", "es": "Cambiar las respuestas", "en": "Change your answers"},
-    "checkin_done": {
-        "ca": "Ja has fet el registre d'avui: et trobes un {score} de 100.",
-        "es": "Ya has hecho el registro de hoy: te encuentras un {score} de 100.",
-        "en": "You've done today's check-in: you feel {score} out of 100.",
-    },
+    "today_pending": {"ca": "Pendent", "es": "Pendiente", "en": "To do"},
+    "today_score_label": {"ca": "Avui et trobes", "es": "Hoy te encuentras", "en": "Today you feel"},
     "step_count": {"ca": "Pregunta {n} de {total}", "es": "Pregunta {n} de {total}", "en": "Question {n} of {total}"},
     "next": {"ca": "Següent", "es": "Siguiente", "en": "Next"},
     "back": {"ca": "Enrere", "es": "Atrás", "en": "Back"},
+    "previous": {"ca": "Anterior", "es": "Anterior", "en": "Previous"},
     "slider_hint": {
         "ca": "Arrossega el cercle o fes servir les fletxes del teclat.",
         "es": "Arrastra el círculo o usa las flechas del teclado.",
@@ -164,6 +259,11 @@ STRINGS = {
     "band_amount_3": {"ca": "Ni poc ni molt", "es": "Ni poco ni mucho", "en": "Some"},
     "band_amount_4": {"ca": "Bastant", "es": "Bastante", "en": "Quite a lot"},
     "band_amount_5": {"ca": "Molt", "es": "Mucho", "en": "A lot"},
+    "flash_checkin_streak": {
+        "ca": "Gràcies! Ja portes {n} dies seguits fent el registre. Continua així!",
+        "es": "¡Gracias! Ya llevas {n} días seguidos haciendo el registro. ¡Sigue así!",
+        "en": "Thanks! That's {n} days in a row of check-ins. Keep it up!",
+    },
     "flash_checkin_saved": {
         "ca": "Gràcies! Hem desat com et trobes avui.",
         "es": "¡Gracias! Hemos guardado cómo te encuentras hoy.",
@@ -184,22 +284,143 @@ STRINGS = {
         "en": "How we think you'll feel",
     },
     "status_good": {"ca": "Bon dia", "es": "Buen día", "en": "Good day"},
-    "status_good_text": {
-        "ca": "Demà hauria de ser un bon dia.",
-        "es": "Mañana debería ser un buen día.",
-        "en": "Tomorrow should be a good day.",
-    },
     "status_fair": {"ca": "Dia regular", "es": "Día regular", "en": "Fair day"},
-    "status_fair_text": {
-        "ca": "Demà podria ser un dia una mica més complicat. Intenta no carregar-te gaire.",
-        "es": "Mañana podría ser un día algo más complicado. Intenta no cargarte demasiado.",
-        "en": "Tomorrow could be a slightly harder day. Try not to take on too much.",
-    },
     "status_hard": {"ca": "Dia difícil", "es": "Día difícil", "en": "Hard day"},
-    "status_hard_text": {
-        "ca": "Demà podria ser un dia difícil. Reserva temps per descansar i, si notes símptomes nous, consulta el teu equip mèdic.",
-        "es": "Mañana podría ser un día difícil. Reserva tiempo para descansar y, si notas síntomas nuevos, consulta a tu equipo médico.",
-        "en": "Tomorrow could be a hard day. Set aside time to rest and, if you notice new symptoms, talk to your medical team.",
+    # Tomorrow in one sentence (forecast.explain): "{weather}, but {reason}, so {outcome}."
+    "outlook_plain": {
+        "ca": "{weather} i, pel que has registrat aquests últims dies, {outcome}",
+        "es": "{weather} y, por lo que has registrado estos últimos días, {outcome}",
+        "en": "{weather} and, from what you've logged these last few days, {outcome}",
+    },
+    "outlook_plain_noweather": {
+        "ca": "pel que has registrat aquests últims dies, {outcome}",
+        "es": "por lo que has registrado estos últimos días, {outcome}",
+        "en": "from what you've logged these last few days, {outcome}",
+    },
+    "outlook_reason": {
+        "ca": "{weather}, però {reason}, així que {outcome}",
+        "es": "{weather}, pero {reason}, así que {outcome}",
+        "en": "{weather}, but {reason}, so {outcome}",
+    },
+    "outlook_reason_noweather": {
+        "ca": "{reason}, així que {outcome}",
+        "es": "{reason}, así que {outcome}",
+        "en": "{reason}, so {outcome}",
+    },
+    "outcome_good": {
+        "ca": "creiem que et trobaràs bé.",
+        "es": "creemos que te encontrarás bien.",
+        "en": "we think you'll feel good.",
+    },
+    "outcome_fair": {
+        "ca": "potser et costarà una mica més.",
+        "es": "quizá te cueste un poco más.",
+        "en": "it might be a bit harder.",
+    },
+    "outcome_hard": {
+        "ca": "pot ser un dia difícil.",
+        "es": "puede ser un día difícil.",
+        "en": "it could be a hard day.",
+    },
+    "sky_sunny": {
+        "ca": "Demà farà sol",
+        "es": "Mañana hará sol",
+        "en": "Tomorrow will be sunny",
+    },
+    "sky_partly": {
+        "ca": "Demà hi haurà sol i núvols",
+        "es": "Mañana habrá sol y nubes",
+        "en": "Tomorrow will be partly cloudy",
+    },
+    "sky_cloudy": {
+        "ca": "Demà estarà ennuvolat",
+        "es": "Mañana estará nublado",
+        "en": "Tomorrow will be cloudy",
+    },
+    "sky_rain": {
+        "ca": "Demà plourà",
+        "es": "Mañana lloverá",
+        "en": "It'll rain tomorrow",
+    },
+    "sky_snow": {
+        "ca": "Demà nevarà",
+        "es": "Mañana nevará",
+        "en": "It'll snow tomorrow",
+    },
+    "sky_storm": {
+        "ca": "Demà hi haurà tempesta",
+        "es": "Mañana habrá tormenta",
+        "en": "There'll be storms tomorrow",
+    },
+    "why_fatigue": {
+        "ca": "aquests últims dies has notat molta fatiga",
+        "es": "estos últimos días has notado mucha fatiga",
+        "en": "you've been very tired these last few days",
+    },
+    "why_sleep": {
+        "ca": "aquests últims dies no has descansat bé",
+        "es": "estos últimos días no has descansado bien",
+        "en": "you haven't slept well these last few days",
+    },
+    "why_stress": {
+        "ca": "aquests últims dies has tingut molt d'estrès",
+        "es": "estos últimos días has tenido mucho estrés",
+        "en": "you've been very stressed these last few days",
+    },
+    "why_activity": {
+        "ca": "aquests últims dies has fet molta activitat física",
+        "es": "estos últimos días has hecho mucha actividad física",
+        "en": "you've been very active these last few days",
+    },
+    "why_impact": {
+        "ca": "aquests últims dies els símptomes t'han afectat molt",
+        "es": "estos últimos días los síntomas te han afectado mucho",
+        "en": "your symptoms have affected you a lot these last few days",
+    },
+    "why_temp_high": {
+        "ca": "farà calor ({value} °C)",
+        "es": "hará calor ({value} °C)",
+        "en": "it'll be warm ({value} °C)",
+    },
+    "why_heat": {
+        "ca": "farà molta calor ({value} °C)",
+        "es": "hará mucho calor ({value} °C)",
+        "en": "it'll be hot ({value} °C)",
+    },
+    "why_temp_rise": {
+        "ca": "farà molta més calor que avui",
+        "es": "hará mucho más calor que hoy",
+        "en": "it'll be much warmer than today",
+    },
+    "why_temp_drop": {
+        "ca": "farà molt més fred que avui",
+        "es": "hará mucho más frío que hoy",
+        "en": "it'll be much colder than today",
+    },
+    "why_humidity": {
+        "ca": "hi haurà molta humitat",
+        "es": "habrá mucha humedad",
+        "en": "it'll be very humid",
+    },
+    "why_pressure": {
+        "ca": "el temps canviarà de cop",
+        "es": "el tiempo cambiará de golpe",
+        "en": "the weather will change suddenly",
+    },
+    "why_daylight": {
+        "ca": "les hores de llum canviaran força",
+        "es": "las horas de luz cambiarán bastante",
+        "en": "daylight hours will change a lot",
+    },
+    "tip_fair": {
+        "ca": "Intenta no carregar-te gaire.",
+        "es": "Intenta no cargarte demasiado.",
+        "en": "Try not to take on too much.",
+    },
+    "tip_hard": {
+        "ca": "Reserva temps per descansar i, si notes símptomes nous, consulta el teu equip mèdic.",
+        "es": "Reserva tiempo para descansar y, si notas síntomas nuevos, consulta a tu equipo médico.",
+        "en": "Set aside time to rest and, if you notice new symptoms, talk to your medical team.",
     },
     "tomorrow_need_data": {
         "ca": "Per fer la previsió necessitem que omplis el registre durant 5 dies. Ara en tens {n} de 5.",
@@ -211,51 +432,22 @@ STRINGS = {
         "es": "Ahora mismo no podemos obtener la previsión del tiempo. Vuelve a probarlo dentro de un rato.",
         "en": "We can't get the weather forecast right now. Please try again in a while.",
     },
-    "tomorrow_why": {"ca": "Per què?", "es": "¿Por qué?", "en": "Why?"},
-    "tomorrow_no_reasons": {
-        "ca": "Ni els teus registres ni el temps fan pensar en un dia difícil.",
-        "es": "Ni tus registros ni el tiempo hacen pensar en un día difícil.",
-        "en": "Neither your check-ins nor the weather point to a hard day.",
-    },
-    "tomorrow_weather": {
-        "ca": "Temps previst: màxima de {tmax} °C, humitat del {humidity} % i pressió de {pressure} hPa.",
-        "es": "Tiempo previsto: máxima de {tmax} °C, humedad del {humidity} % y presión de {pressure} hPa.",
-        "en": "Weather forecast: high of {tmax} °C, {humidity}% humidity and {pressure} hPa pressure.",
-    },
-    "reason_fatigue": {"ca": "Fatiga elevada els últims 5 dies", "es": "Fatiga elevada los últimos 5 días", "en": "High fatigue over the last 5 days"},
-    "reason_sleep": {"ca": "Son poc reparador els últims 5 dies", "es": "Sueño poco reparador los últimos 5 días", "en": "Poor sleep over the last 5 days"},
-    "reason_stress": {"ca": "Estrès elevat els últims 5 dies", "es": "Estrés elevado los últimos 5 días", "en": "High stress over the last 5 days"},
-    "reason_activity": {"ca": "Activitat molt intensa els últims 5 dies", "es": "Actividad muy intensa los últimos 5 días", "en": "Very intense activity over the last 5 days"},
-    "reason_impact": {"ca": "Els símptomes t'han afectat molt els últims 5 dies", "es": "Los síntomas te han afectado mucho los últimos 5 días", "en": "Symptoms have affected you a lot over the last 5 days"},
-    "reason_temp_high": {"ca": "Temperatura alta prevista ({value} °C)", "es": "Temperatura alta prevista ({value} °C)", "en": "High temperature forecast ({value} °C)"},
-    "reason_heat": {"ca": "Calor prevista ({value} °C)", "es": "Calor prevista ({value} °C)", "en": "Heat forecast ({value} °C)"},
-    "reason_temp_rise": {"ca": "La temperatura pujarà {value} °C", "es": "La temperatura subirá {value} °C", "en": "Temperature will rise by {value} °C"},
-    "reason_temp_drop": {"ca": "La temperatura baixarà {value} °C", "es": "La temperatura bajará {value} °C", "en": "Temperature will drop by {value} °C"},
-    "reason_humidity": {"ca": "Humitat alta prevista ({value} %)", "es": "Humedad alta prevista ({value} %)", "en": "High humidity forecast ({value}%)"},
-    "reason_pressure": {"ca": "La pressió atmosfèrica canviarà {value} hPa", "es": "La presión atmosférica cambiará {value} hPa", "en": "Air pressure will change by {value} hPa"},
-    "reason_daylight": {"ca": "Hores de llum diferents de l'habitual ({value} h)", "es": "Horas de luz distintas de lo habitual ({value} h)", "en": "Daylight hours different from usual ({value} h)"},
 
     # Home: history
     "history_title": {"ca": "El teu històric", "es": "Tu historial", "en": "Your history"},
     "history_intro": {
-        "ca": "Com t'has trobat des que vas crear el perfil ({date}), comparat amb com crèiem que et trobaries.",
-        "es": "Cómo te has encontrado desde que creaste el perfil ({date}), comparado con cómo creíamos que te encontrarías.",
-        "en": "How you've felt since you created your profile ({date}), compared with how we thought you'd feel.",
+        "ca": "Des del {date}. Com més amunt és la línia, millor et vas trobar.",
+        "es": "Desde el {date}. Cuanto más arriba está la línea, mejor te encontraste.",
+        "en": "Since {date}. The higher the line, the better you felt.",
     },
     "series_felt": {"ca": "Com et vas trobar", "es": "Cómo te encontraste", "en": "How you felt"},
     "series_predicted": {"ca": "Previsió", "es": "Previsión", "en": "Forecast"},
     "stat_average": {"ca": "Com t'has trobat de mitjana", "es": "Cómo te has encontrado de media", "en": "Your average"},
-    "stat_gap": {
-        "ca": "Diferència mitjana amb la previsió",
-        "es": "Diferencia media con la previsión",
-        "en": "Average gap with the forecast",
-    },
     "chart_label": {
         "ca": "Gràfic de com t'has trobat cada dia comparat amb la previsió. Fes servir les fletxes per anar dia a dia.",
         "es": "Gráfico de cómo te has encontrado cada día comparado con la previsión. Usa las flechas para ir día a día.",
         "en": "Chart of how you felt each day compared with the forecast. Use the arrow keys to move day by day.",
     },
-    "chart_table": {"ca": "Mostra les dades en una taula", "es": "Mostrar los datos en una tabla", "en": "Show the data as a table"},
     "col_date": {"ca": "Data", "es": "Fecha", "en": "Date"},
     "history_empty": {
         "ca": "Encara no hi ha dades. Quan registris com et trobes cada dia, aquí veuràs com evoluciones.",
@@ -329,6 +521,109 @@ STRINGS = {
         "en": "The decision date can't be before the application date.",
     },
 
+    # Visits to the doctor (handle_visits.py)
+    "visits_title": {
+        "ca": "Visites mèdiques",
+        "es": "Visitas médicas",
+        "en": "Doctor visits",
+    },
+    "visits_intro": {
+        "ca": "Apunta les visites amb el teu equip mèdic per tenir-les a mà a la propera consulta.",
+        "es": "Apunta las visitas con tu equipo médico para tenerlas a mano en la próxima consulta.",
+        "en": "Note down your visits with your medical team, so you have them to hand at the next appointment.",
+    },
+    "visits_card_intro": {
+        "ca": "Apunta les visites al metge i què et van dir, i mira-les en un calendari.",
+        "es": "Apunta las visitas al médico y qué te dijeron, y míralas en un calendario.",
+        "en": "Note down your doctor visits and what you were told, and see them on a calendar.",
+    },
+    "visits_open": {
+        "ca": "Obre les visites",
+        "es": "Abrir las visitas",
+        "en": "Open your visits",
+    },
+    "visit_add_title": {
+        "ca": "Afegeix una visita",
+        "es": "Añadir una visita",
+        "en": "Add a visit",
+    },
+    "visit_kind": {
+        "ca": "Amb qui",
+        "es": "Con quién",
+        "en": "Who you saw",
+    },
+    "visit_notes": {
+        "ca": "Notes",
+        "es": "Notas",
+        "en": "Notes",
+    },
+    "visit_notes_hint": {
+        "ca": "Opcional. Per exemple: què et van dir, canvis de medicació, proves pendents o la propera visita.",
+        "es": "Opcional. Por ejemplo: qué te dijeron, cambios de medicación, pruebas pendientes o la próxima visita.",
+        "en": "Optional. For example: what they told you, medication changes, pending tests or your next appointment.",
+    },
+    "visit_add": {
+        "ca": "Afegeix la visita",
+        "es": "Añadir la visita",
+        "en": "Add visit",
+    },
+    "visits_list_title": {
+        "ca": "Les teves visites",
+        "es": "Tus visitas",
+        "en": "Your visits",
+    },
+    "visits_empty": {
+        "ca": "Encara no has apuntat cap visita.",
+        "es": "Todavía no has apuntado ninguna visita.",
+        "en": "You haven't noted any visits yet.",
+    },
+    "flash_visit_added": {
+        "ca": "Visita afegida.",
+        "es": "Visita añadida.",
+        "en": "Visit added.",
+    },
+    "flash_visit_deleted": {
+        "ca": "Visita esborrada.",
+        "es": "Visita borrada.",
+        "en": "Visit deleted.",
+    },
+    "delete_visit_label": {
+        "ca": "Esborra la visita de {kind} del {date}",
+        "es": "Borrar la visita de {kind} del {date}",
+        "en": "Delete the {kind} visit from {date}",
+    },
+    "visit_neurologia": {"ca": "Neurologia", "es": "Neurología", "en": "Neurology"},
+    "visit_capcalera": {"ca": "Medicina de família", "es": "Medicina de familia", "en": "Family doctor"},
+    "visit_infermeria": {"ca": "Infermeria", "es": "Enfermería", "en": "Nursing"},
+    "visit_fisioterapia": {"ca": "Fisioteràpia", "es": "Fisioterapia", "en": "Physiotherapy"},
+    "visit_psicologia": {"ca": "Psicologia", "es": "Psicología", "en": "Psychology"},
+    "visit_urgencies": {"ca": "Urgències", "es": "Urgencias", "en": "Emergency"},
+    "visit_altres": {"ca": "Altres", "es": "Otros", "en": "Other"},
+    "calendar_title": {"ca": "Calendari", "es": "Calendario", "en": "Calendar"},
+    "calendar_month": {"ca": "{month} de {year}", "es": "{month} de {year}", "en": "{month} {year}"},
+    "calendar_legend": {"ca": "Dia amb visita", "es": "Día con visita", "en": "Day with a visit"},
+    "month_prev": {"ca": "Mes anterior", "es": "Mes anterior", "en": "Previous month"},
+    "month_next": {"ca": "Mes següent", "es": "Mes siguiente", "en": "Next month"},
+    "month_1": {"ca": "gener", "es": "enero", "en": "January"},
+    "month_2": {"ca": "febrer", "es": "febrero", "en": "February"},
+    "month_3": {"ca": "març", "es": "marzo", "en": "March"},
+    "month_4": {"ca": "abril", "es": "abril", "en": "April"},
+    "month_5": {"ca": "maig", "es": "mayo", "en": "May"},
+    "month_6": {"ca": "juny", "es": "junio", "en": "June"},
+    "month_7": {"ca": "juliol", "es": "julio", "en": "July"},
+    "month_8": {"ca": "agost", "es": "agosto", "en": "August"},
+    "month_9": {"ca": "setembre", "es": "septiembre", "en": "September"},
+    "month_10": {"ca": "octubre", "es": "octubre", "en": "October"},
+    "month_11": {"ca": "novembre", "es": "noviembre", "en": "November"},
+    "month_12": {"ca": "desembre", "es": "diciembre", "en": "December"},
+    "weekday_1": {"ca": "Dl", "es": "L", "en": "Mo"},
+    "weekday_2": {"ca": "Dt", "es": "M", "en": "Tu"},
+    "weekday_3": {"ca": "Dc", "es": "X", "en": "We"},
+    "weekday_4": {"ca": "Dj", "es": "J", "en": "Th"},
+    "weekday_5": {"ca": "Dv", "es": "V", "en": "Fr"},
+    "weekday_6": {"ca": "Ds", "es": "S", "en": "Sa"},
+    "weekday_7": {"ca": "Dg", "es": "D", "en": "Su"},
+
     # Profile: view and edit
     "profile_complete_title": {"ca": "Completa les teves dades", "es": "Completa tus datos", "en": "Fill in your details"},
     "profile_edit_title": {"ca": "Edita les teves dades", "es": "Edita tus datos", "en": "Edit your details"},
@@ -340,8 +635,6 @@ STRINGS = {
     },
     "field_nom": {"ca": "Nom", "es": "Nombre", "en": "First name"},
     "field_cognoms": {"ca": "Cognoms", "es": "Apellidos", "en": "Last name(s)"},
-    "field_dni": {"ca": "DNI o NIE", "es": "DNI o NIE", "en": "DNI or NIE"},
-    "hint_dni": {"ca": "Exemple: 12345678Z", "es": "Ejemplo: 12345678Z", "en": "Example: 12345678Z"},
     "field_telefon": {"ca": "Telèfon", "es": "Teléfono", "en": "Phone"},
     "hint_telefon": {"ca": "Exemple: 612 345 678", "es": "Ejemplo: 612 345 678", "en": "Example: 612 345 678"},
     "field_data_naixement": {"ca": "Data de naixement", "es": "Fecha de nacimiento", "en": "Date of birth"},
@@ -367,17 +660,6 @@ STRINGS = {
         "ca": "Només pot tenir lletres, espais, guions i apòstrofs.",
         "es": "Solo puede tener letras, espacios, guiones y apóstrofos.",
         "en": "Only letters, spaces, hyphens and apostrophes are allowed.",
-    },
-    "err_dni_required": {"ca": "Escriu el DNI o NIE.", "es": "Escribe el DNI o NIE.", "en": "Enter your DNI or NIE."},
-    "err_dni_invalid": {
-        "ca": "DNI o NIE no vàlid. Revisa els números i la lletra.",
-        "es": "DNI o NIE no válido. Revisa los números y la letra.",
-        "en": "Invalid DNI or NIE. Check the numbers and the letter.",
-    },
-    "err_dni_taken": {
-        "ca": "Aquest DNI ja està registrat en un altre compte.",
-        "es": "Este DNI ya está registrado en otra cuenta.",
-        "en": "This DNI is already registered to another account.",
     },
     "err_phone_required": {"ca": "Escriu el telèfon.", "es": "Escribe el teléfono.", "en": "Enter your phone number."},
     "err_phone_invalid": {

@@ -4,10 +4,8 @@
 
 import math
 
-from .translations import format_number
-
 WIDTH, HEIGHT = 1000, 300  # SVG coordinates (the SVG stretches to fit the card)
-Y_TICKS = (0, 20, 40, 60, 80, 100)
+Y_TICKS = (0, 50, 100)  # few lines, so the chart stays easy to read
 SERIES = ("felt", "predicted")
 
 
@@ -25,29 +23,14 @@ def history_chart(history):
     if not any(day[key] is not None for day in history for key in SERIES):
         return None
 
-    # Each line is split where a day is missing, so gaps stay visible
+    # One continuous line per series: days without data are skipped, joining the days around them
     lines = {}
     dots = []
     for key in SERIES:
-        segments, current = [], []
-        for i, day in enumerate(history):
-            if day[key] is None:
-                if current:
-                    segments.append(current)
-                current = []
-            else:
-                current.append(i)
-        if current:
-            segments.append(current)
-        lines[key] = [
-            " ".join(f"{_x(i, count):.1f},{_y(history[i][key]):.1f}" for i in segment)
-            for segment in segments
-            if len(segment) > 1
-        ]
-        # A day on its own has no line to draw, so it gets a dot; so does the latest value
-        lonely = [segment[0] for segment in segments if len(segment) == 1]
-        latest = [segments[-1][-1]] if segments else []
-        for i in sorted(set(lonely + latest)):
+        known = [i for i, day in enumerate(history) if day[key] is not None]
+        lines[key] = " ".join(f"{_x(i, count):.1f},{_y(history[i][key]):.1f}" for i in known)
+        if known:  # a dot on the latest value (and on a day all on its own, there's no line yet)
+            i = known[-1]
             dots.append({
                 "series": key,
                 "left": _x(i, count) / WIDTH * 100,
@@ -76,12 +59,12 @@ def history_chart(history):
         "x_labels": x_labels,
         "lines": lines,
         "dots": dots,
-        # For the hover readout and the table (values already formatted for the language)
+        # For the hover readout: whole numbers out of 100, like everywhere else
         "days": [
             {
                 "date": day["date"].strftime("%d/%m/%Y"),
-                "felt": None if day["felt"] is None else format_number(day["felt"]),
-                "predicted": None if day["predicted"] is None else format_number(day["predicted"]),
+                "felt": None if day["felt"] is None else f"{round(day['felt'])}/100",
+                "predicted": None if day["predicted"] is None else f"{round(day['predicted'])}/100",
                 "felt_top": None if day["felt"] is None else _y(day["felt"]) / HEIGHT * 100,
                 "predicted_top": None if day["predicted"] is None else _y(day["predicted"]) / HEIGHT * 100,
             }

@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% from "_back.html" import back_button with context %}
 
 {% block title %}{{ t("today_title") }} · Demà, millor{% endblock %}
+{% block back %}{{ back_button(url_for('main.index')) }}{% endblock %}
 
 {% block body %}
 {# One question at a time (static/js/checkin.js). Without JavaScript, all of them show in a column. #}
 <main class="auth checkin-page">
-  <form method="post" class="card stepper" novalidate data-stepper
+  <form method="post" class="card stepper" novalidate data-stepper data-loading="{{ t('loading_checkin') }}"
         data-step-text="{{ t('step_count', n='{n}', total=questions | length) }}">
     <div class="stepper-progress" hidden data-progress>
       <p class="stepper-count" aria-live="polite" data-count></p>
@@ -40,7 +42,7 @@
     {% endfor %}
 
     <div class="stepper-actions">
-      <button class="button button-quiet" type="button" hidden data-back>{{ t("back") }}</button>
+      <button class="button button-quiet" type="button" hidden data-back>{{ t("previous") }}</button>
       <button class="button button-primary" type="button" hidden data-next>{{ t("next") }}</button>
       <button class="button button-primary" type="submit" data-submit>{{ t("today_save") }}</button>
     </div>

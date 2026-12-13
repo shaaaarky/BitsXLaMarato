@@ -1,6 +1,7 @@
 # Weather from Open-Meteo (free, no API key needed).
 #   - get_daily_weather(): what the forecasting model (risk.py) needs for each day:
-#     max temperature, humidity, pressure and hours of daylight, from past days to tomorrow.
+#     max temperature, humidity, pressure and hours of daylight, from past days to tomorrow,
+#     plus what the sky will be like, for the sentence on the home page.
 #   - The live monitor from "Requisit 2" (written by wen14c) is now a command:
 #       flask --app app weather
 
@@ -20,9 +21,27 @@ RETRY_SECONDS = 5 * 60   # after a failed request, wait this long before trying 
 _cache = {}              # (lat, lon, past_days) -> (when it was fetched, data)
 
 
+def sky_from_code(code):
+    """Open-Meteo's weather code (WMO) -> "sunny", "partly", "cloudy", "rain", "snow" or "storm"."""
+    if code is None:
+        return None
+    if code <= 1:
+        return "sunny"
+    if code == 2:
+        return "partly"
+    if code in (3, 45, 48):  # overcast or fog
+        return "cloudy"
+    if 71 <= code <= 77 or code in (85, 86):
+        return "snow"
+    if code >= 95:
+        return "storm"
+    return "rain"  # drizzle, rain and showers
+
+
 def get_daily_weather(lat=LAT, lon=LON, past_days=14):
-    """Returns {date: {"tmax", "humidity", "pressure", "daylight"}} from `past_days` ago until
-    tomorrow (daylight in hours), or None if Open-Meteo can't be reached."""
+    """Returns {date: {"tmax", "humidity", "pressure", "daylight", "sky"}} from `past_days` ago
+    until tomorrow (daylight in hours; sky as in sky_from_code), or None if Open-Meteo can't
+    be reached."""
     key = (lat, lon, past_days)
     cached = _cache.get(key)
     if cached and time.monotonic() - cached[0] < CACHE_SECONDS:
@@ -31,7 +50,8 @@ def get_daily_weather(lat=LAT, lon=LON, past_days=14):
     url = (
         "https://api.open-meteo.com/v1/forecast?"
         f"latitude={lat}&longitude={lon}&"
-        "daily=temperature_2m_max,relative_humidity_2m_mean,surface_pressure_mean,daylight_duration&"
+        "daily=temperature_2m_max,relative_humidity_2m_mean,surface_pressure_mean,daylight_duration,"
+        "weather_code&"
         f"past_days={past_days}&forecast_days=2&"
         "timezone=Europe%2FMadrid"
     )
@@ -56,6 +76,7 @@ def get_daily_weather(lat=LAT, lon=LON, past_days=14):
             "humidity": humidity,
             "pressure": pressure,
             "daylight": round(daylight / 3600, 2),  # the API gives seconds
+            "sky": sky_from_code(daily.get("weather_code", [None] * len(daily["time"]))[i]),
         }
     _cache[key] = (time.monotonic(), data)
     return data

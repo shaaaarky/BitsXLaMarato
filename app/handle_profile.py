@@ -9,30 +9,10 @@ from .translations import t
 
 SEXES = ("dona", "home", "altre", "no_ho_dic")  # labels: "sex_<value>" in translations.py
 
-DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE"
 NAME_SYMBOLS = " -'’·"  # spaces, hyphens, apostrophes and the Catalan middle dot (Gal·la)
 
 
-def valid_dni(dni):
-    """Spanish DNI (12345678Z) or NIE (X1234567L), including the check letter."""
-    match = re.fullmatch(r"(\d{8}|[XYZ]\d{7})([A-Z])", dni)
-    if not match:
-        return False
-    number, letter = match.groups()
-    if number[0] in "XYZ":  # NIE: X=0, Y=1, Z=2
-        number = str("XYZ".index(number[0])) + number[1:]
-    return DNI_LETTERS[int(number) % 23] == letter
-
-
-def dni_taken(dni, user_id):
-    with get_db() as conn:
-        row = conn.execute(
-            "SELECT 1 FROM profiles WHERE dni = ? AND user_id != ?", (dni, user_id)
-        ).fetchone()
-    return row is not None
-
-
-def validate_profile(form, user_id):
+def validate_profile(form):
     """Returns (data, errors). data has the cleaned values; errors maps field -> message."""
     data, errors = {}, {}
 
@@ -45,15 +25,6 @@ def validate_profile(form, user_id):
             errors[field] = t("err_too_long", max=max_length)
         elif not all(c.isalpha() or c in NAME_SYMBOLS for c in value):
             errors[field] = t("err_name_chars")
-
-    dni = re.sub(r"[\s.-]", "", form.get("dni", "")).upper()
-    data["dni"] = dni
-    if not dni:
-        errors["dni"] = t("err_dni_required")
-    elif not valid_dni(dni):
-        errors["dni"] = t("err_dni_invalid")
-    elif dni_taken(dni, user_id):
-        errors["dni"] = t("err_dni_taken")
 
     phone = re.sub(r"[\s().-]", "", form.get("telefon", ""))
     phone = re.sub(r"^(\+34|0034)", "", phone)
@@ -91,20 +62,22 @@ def get_profile(user_id):
         return conn.execute("SELECT * FROM profiles WHERE user_id = ?", (user_id,)).fetchone()
 
 
-def save_profile(user_id, data):
-    """Creates the profile (remembering today as the day it started), or updates it."""
-    with get_db() as conn:
-        conn.execute(
-            """
-            INSERT INTO profiles (user_id, nom, cognoms, dni, telefon, data_naixement, sexe, created_on)
-            VALUES (:user_id, :nom, :cognoms, :dni, :telefon, :data_naixement, :sexe, :created_on)
-            ON CONFLICT (user_id) DO UPDATE SET
-                nom = excluded.nom,
-                cognoms = excluded.cognoms,
-                dni = excluded.dni,
-                telefon = excluded.telefon,
-                data_naixement = excluded.data_naixement,
-                sexe = excluded.sexe
-            """,
-            {"user_id": user_id, **data, "created_on": date.today().isoformat()},
-        )
+def save_profile(user_id, data, conn=None):
+    """Creates the profile (remembering today as the day it started), or updates it.
+    Pass conn to save it together with something else (creating the account)."""
+    if conn is None:
+        with get_db() as conn:
+            return save_profile(user_id, data, conn)
+    conn.execute(
+        """
+        INSERT INTO profiles (user_id, nom, cognoms, telefon, data_naixement, sexe, created_on)
+        VALUES (:user_id, :nom, :cognoms, :telefon, :data_naixement, :sexe, :created_on)
+        ON CONFLICT (user_id) DO UPDATE SET
+            nom = excluded.nom,
+            cognoms = excluded.cognoms,
+            telefon = excluded.telefon,
+            data_naixement = excluded.data_naixement,
+            sexe = excluded.sexe
+        """,
+        {"user_id": user_id, **data, "created_on": date.today().isoformat()},
+    )

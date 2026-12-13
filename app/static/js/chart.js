@@ -1,6 +1,5 @@
 // History chart on the home page: shows a vertical line and that day's values under
-// the pointer, or with the arrow keys when the chart has focus. Everything it shows
-// is also in the table under the chart, so the chart works without JavaScript too.
+// the pointer, or with the arrow keys when the chart has focus.
 
 for (const chart of document.querySelectorAll("[data-chart]")) {
   const plot = chart.querySelector(".chart-plot");

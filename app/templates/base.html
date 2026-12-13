@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ g.lang }}"{% if g.large_text %} class="large-text"{% endif %}>
+<html lang="{{ g.lang }}"{% if g.large_text %} class="large-text"{% endif %}{% if g.dark %} data-theme="dark"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,81 +12,72 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   <script src="{{ url_for('static', filename='js/menu.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/chart.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/collapse.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/checkin.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/signup.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/loading.js') }}" defer></script>
 </head>
 <body>
   <header class="banner">
     <div class="container banner-inner">
       <a class="brand" href="{{ url_for('main.index') }}">Demà, millor</a>
 
-      {# Dropdowns: they work without JavaScript; menu.js closes them on outside click / Escape #}
-      <div class="banner-actions">
-        {% set large_text_label = t("large_text_off") if g.large_text else t("large_text_on") %}
-        <a class="dropdown-button a11y-toggle{{ ' is-on' if g.large_text }}" title="{{ large_text_label }}"
-           href="{{ url_for('main.set_large_text', state='off' if g.large_text else 'on', next=request.path) }}">
-          <span aria-hidden="true">Aa</span>
-          <span class="visually-hidden">{{ large_text_label }}</span>
-        </a>
-
-        <details class="dropdown" data-menu>
-          <summary class="dropdown-button lang-button">
-            <img class="flag" src="{{ url_for('static', filename='img/flags/' ~ g.lang ~ '.svg') }}" alt="" width="24" height="16">
-            <span class="lang-code" aria-hidden="true">{{ g.lang | upper }}</span>
-            <span class="visually-hidden">{{ t("language") }}: {{ languages[g.lang] }}</span>
-            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <nav class="dropdown-panel" aria-label="{{ t('language') }}">
-            {% for code, name in languages.items() %}
-              <a class="dropdown-item" href="{{ url_for('main.set_language', lang=code, next=request.path) }}"
-                 lang="{{ code }}" hreflang="{{ code }}" {% if code == g.lang %}aria-current="true"{% endif %}>
-                <img class="flag" src="{{ url_for('static', filename='img/flags/' ~ code ~ '.svg') }}" alt="" width="24" height="16">
-                {{ name }}
-                {% if code == g.lang %}
-                  <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
-                {% endif %}
-              </a>
-            {% endfor %}
-          </nav>
-        </details>
-
-        {% if g.user %}
-          <details class="dropdown" data-menu>
-            <summary class="dropdown-button profile-button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
-              </svg>
-              <span class="visually-hidden">{{ t("profile_menu") }}</span>
-            </summary>
-            <nav class="dropdown-panel" aria-label="{{ t('profile_menu') }}">
-              <p class="dropdown-user">{{ g.user.email }}</p>
-              <a class="dropdown-item" href="{{ url_for('main.profile') }}"
-                 {% if request.endpoint == "main.profile" %}aria-current="page"{% endif %}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                     stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                {{ t("nav_profile") }}
-              </a>
-              <a class="dropdown-item" href="{{ url_for('main.edit_profile') }}"
-                 {% if request.endpoint == "main.edit_profile" %}aria-current="page"{% endif %}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                     stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
-                {{ t("nav_edit_profile") }}
-              </a>
-              <form method="post" action="{{ url_for('main.logout') }}">
-                <button class="dropdown-item dropdown-logout" type="submit">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                       stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>
-                  {{ t("logout") }}
-                </button>
-              </form>
-            </nav>
-          </details>
-        {% endif %}
-      </div>
+      {# One menu for everything. A <details>, so it works without JavaScript; menu.js closes it
+         on an outside click or Escape. Language, large text and dark mode are in Settings. #}
+      {% set icon = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' %}
+      <details class="dropdown" data-menu>
+        <summary class="dropdown-button menu-button">
+          <svg {{ icon | safe }}><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          {{ t("menu") }}
+        </summary>
+        <nav class="dropdown-panel" aria-label="{{ t('menu') }}">
+          {% if g.user %}
+            <p class="dropdown-user">
+              {% if g.profile %}<strong>{{ g.profile.nom }} {{ g.profile.cognoms }}</strong>{% endif %}
+              {{ g.user.email }}
+            </p>
+            {# Editing is from the profile page ("Edita les dades"), so it counts as being there #}
+            <a class="dropdown-item" href="{{ url_for('main.profile') }}"
+               {% if request.endpoint in ("main.profile", "main.edit_profile") %}aria-current="page"{% endif %}>
+              <svg {{ icon | safe }}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+              {{ t("nav_profile") }}
+            </a>
+          {% else %}
+            <a class="dropdown-item" href="{{ url_for('main.login') }}"
+               {% if request.endpoint == "main.login" %}aria-current="page"{% endif %}>
+              <svg {{ icon | safe }}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 17 5-5-5-5M15 12H3"/></svg>
+              {{ t("login_title") }}
+            </a>
+            <a class="dropdown-item" href="{{ url_for('main.register') }}"
+               {% if request.endpoint == "main.register" %}aria-current="page"{% endif %}>
+              <svg {{ icon | safe }}><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 13-6.2M19 15v6M16 18h6"/></svg>
+              {{ t("create_account") }}
+            </a>
+          {% endif %}
+          <a class="dropdown-item" href="{{ url_for('main.settings') }}"
+             {% if request.endpoint in ("main.settings", "main.delete_account") %}aria-current="page"{% endif %}>
+            <svg {{ icon | safe }}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            {{ t("nav_settings") }}
+          </a>
+          {% if g.user %}
+            <form method="post" action="{{ url_for('main.logout') }}">
+              <button class="dropdown-item dropdown-logout" type="submit">
+                <svg {{ icon | safe }}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>
+                {{ t("logout") }}
+              </button>
+            </form>
+          {% endif %}
+        </nav>
+      </details>
     </div>
   </header>
+
+  {# "← Enrere" just under the banner, on every page but the home page. In a page:
+     {% block back %}{{ back_button(url_for('main.index')) }}{% endblock %} (templates/_back.html) #}
+  {% if self.back() | trim %}
+    <div class="container back-bar">{% block back %}{% endblock %}</div>
+  {% endif %}
 
   {# Optional notice band under the banner. In a page:
      {% block notice %}<div class="notice"><div class="container"><p>Text</p></div></div>{% endblock %} #}
@@ -94,10 +85,12 @@
 
   {% block body %}{% endblock %}
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>{{ t("footer") }}</p>
+  {# Loading screen: forms with data-loading="Text…" show it while the next page loads (loading.js) #}
+  <div class="loading-screen" hidden data-loading-screen>
+    <div class="loading-box">
+      <span class="spinner" aria-hidden="true"></span>
+      <p role="status" data-loading-text></p>
     </div>
-  </footer>
+  </div>
 </body>
 </html>

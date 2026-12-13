@@ -1,17 +1,17 @@
 {% extends "base.html" %}
+{% from "_back.html" import back_button with context %}
 
-{% set title = t("create_account") if register else t("login_title") %}
-{% block title %}{{ title }} · Demà, millor{% endblock %}
+{% block title %}{{ t("login_title") }} · Demà, millor{% endblock %}
+{% block back %}{{ back_button(url_for('main.index')) }}{% endblock %}
 
 {% block body %}
 <main class="auth">
   <div class="card">
-    {% if register %}<p class="eyebrow">{{ t("step", n=1) }}</p>{% endif %}
-    <h1>{{ title }}</h1>
+    <h1>{{ t("login_title") }}</h1>
 
     {% include "_flashes.html" %}
 
-    <form method="post" class="form">
+    <form method="post" class="form" data-loading="{{ t('loading_login') }}">
       <div class="field">
         <label for="email">{{ t("email") }}</label>
         <input id="email" name="email" type="email" required autocomplete="email"
@@ -20,22 +20,13 @@
 
       <div class="field">
         <label for="password">{{ t("password") }}</label>
-        <input id="password" name="password" type="password" required
-               autocomplete="{{ 'new-password' if register else 'current-password' }}"
-               {% if register %}aria-describedby="password-hint"{% endif %}>
-        {% if register %}
-          <p class="hint" id="password-hint">{{ t("password_hint") }}</p>
-        {% endif %}
+        <input id="password" name="password" type="password" required autocomplete="current-password">
       </div>
 
-      <button class="button button-primary" type="submit">{{ title }}</button>
+      <button class="button button-primary" type="submit">{{ t("login_title") }}</button>
     </form>
 
-    {% if register %}
-      <p class="switch">{{ t("have_account") }} <a href="{{ url_for('main.login') }}">{{ t("login_title") }}</a></p>
-    {% else %}
-      <p class="switch">{{ t("no_account") }} <a href="{{ url_for('main.register') }}">{{ t("create_one") }}</a></p>
-    {% endif %}
+    <p class="switch">{{ t("no_account") }} <a href="{{ url_for('main.register') }}">{{ t("create_one") }}</a></p>
   </div>
 </main>
 {% endblock %}
