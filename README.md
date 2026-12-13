@@ -19,7 +19,6 @@ Català · Castellano · English
 ## ✨ Què fa
 
 | | |
-|---|---|
 | 📝 **Registre diari** | Sis preguntes, una per una, amb un control lliscant de l'1 al 100. Menys d'un minut i sense saturar. |
 | 🌤️ **Estat de demà** | Preveu com et trobaràs demà a partir dels teus últims 5 dies i del temps, i t'explica **per què**. |
 | 📈 **El teu historial** | Gràfic de com t'has trobat des que vas crear el perfil, al costat del que preveia el model. |
