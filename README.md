@@ -88,7 +88,7 @@ flowchart LR
 4. Per comparar-ho amb com et trobes, el risc es gira: `previsió = 100 − risc`.
 
 > [!NOTE]
-> De moment la ubicació és sempre Barcelona (`weather.py`).
+> De moment la ubicació és sempre Barcelona (`weather.py`). Es pot actualitzar canviant les coordenades de posició dins de weather.py. 
 
 > [!IMPORTANT]
 > Les previsions són orientatives i **no substitueixen el consell del teu equip mèdic**.
