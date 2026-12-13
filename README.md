@@ -91,7 +91,7 @@ flowchart LR
 > De moment la ubicació és sempre Barcelona. Es pot actualitzar canviant les coordenades de posició dins de (`weather.py`). 
 
 > [!IMPORTANT]
-> Les previsions són orientatives i **no substitueixen el consell del teu equip mèdic**.
+> Les previsions són orientatives i **no una referència a nivell mèdic**.
 
 ---
 
