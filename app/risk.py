@@ -31,26 +31,26 @@ class Resultat: #Tipus que recull la puntuació del dia seguent, el classifica("
     # Per a la web: "baix" / "moderat" / "alt", i els factors com a (clau, punts, valor) de més a
     # menys punts, perquè l'app els pugui traduir (les claus són a app/translations.py, "reason_<clau>")
     nivell: str = "baix"
-    factors: list[tuple[str, float, float | None]] = field(default_factory=list)
+    factors: list[tuple[str, float, float | None]] = field(default_factory=list) #sempre llista de default
 
 
 def part_positiva(x: float) -> float: 
-    """[x]+ = max(x, 0), per a que no quedi negatiu en aplicar Pos(F - 5) on F és menor que 5, per exemple"""
+    """[x]+ = max(x, 0), per a que no sumi negatiu en aplicar Pos(F - 5) on F és menor que 5, per exemple"""
     return max(x, 0.0)
 
 
 def format(x: float) -> str:
-    """7.5 -> '7,5', 10.0 -> '10'. Canvi de format, adapta per l'output dels motius. """
+    """7.5 -> '7,5'. Canvi de format float a normal"""
     return f"{round(x, 2):g}".replace(".", ",")
 
 
 def prediu_dema(ultims_5_dies: Sequence[DiaHistoric],previsio_dema: PrevisioDema,) -> Resultat:
-    if len(ultims_5_dies) < 5:
-        raise ValueError("Calen almenys 5 dies per a iniciar les prediccions!")
-
+    if len(ultims_5_dies) != 5: 
+        raise ValueError("Calen exactament 5 dies per a iniciar les prediccions!") #es pot modificar per fer mitjanes més acurades, cal canviar nom funció tho. 
+    
     # Mitjanes dels 5 dies
     n = len(ultims_5_dies)
-    F = sum(d.fatigue for d in ultims_5_dies) / n
+    F = sum(d.fatigue for d in ultims_5_dies) / n  #NO ESTAN LIMITADES, SUPOSO QUE A LA WEB SI. Cal ValueError?
     S = sum(d.sleep for d in ultims_5_dies) / n
     E = sum(d.stress for d in ultims_5_dies) / n
     A = sum(d.activity for d in ultims_5_dies) / n
@@ -97,7 +97,7 @@ def prediu_dema(ultims_5_dies: Sequence[DiaHistoric],previsio_dema: PrevisioDema
     total = 0.0
     for punts, *_ in termes:
         total += punts
-    score = round(min(100.0, total), 2)
+    score = round(min(100.0, total), 2) #mayb la web no deixa +100 pro per si aca
 
     # Classificació
     nivell = nivell_de_risc(score)
@@ -116,7 +116,7 @@ def prediu_dema(ultims_5_dies: Sequence[DiaHistoric],previsio_dema: PrevisioDema
         motius.append(f"{text} (+{format(round(punts, 2))})")
 
     factors = [(clau, round(punts, 2), valor) for punts, _, clau, valor in amb_punts]
-    return Resultat(score=score, classificacio=classificacio, motius=motius, nivell=nivell, factors=factors)
+    return Resultat(score=score, classificacio=classificacio, motius=motius, nivell=nivell, factors=factors) #actualització dels valors default
 
 
 def nivell_de_risc(score: float) -> str:
